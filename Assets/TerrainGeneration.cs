@@ -17,10 +17,11 @@ public class TerrainGeneration : MonoBehaviour
     public int maxTreeHeight = 5;
 
     [Header("Generation Settings")]
+    public int chunkSize = 16;
+    public int worldSize = 100;
     public bool generateCaves = true;
     public int dirtLayerHeight = 5;
     public float surfaceValue = 0.25f;
-    public int worldSize = 100;
     public float heightMultiplier = 4f;
     public int heightAddition = 25;
     
@@ -30,13 +31,28 @@ public class TerrainGeneration : MonoBehaviour
     public float seed;
     public Texture2D noiseTexture;
 
-    private List<Vector2> worldTiles = new List<Vector2>();
+    public GameObject[] worldChunks;
+    public List<Vector2> worldTiles = new List<Vector2>();
 
     private void Start()
     {
         seed = Random.Range(-10000f, 10000f);
         GenerateNoiseTexture();
-        GenerateTerrain();
+        CreateChunks();
+        //GenerateTerrain();
+    }
+
+    public void CreateChunks()
+    {
+        int numChunks = worldSize / chunkSize;
+        worldChunks = new GameObject[numChunks];
+
+        for (int i = 0; i < numChunks; i++)
+        {
+            GameObject newChunk = new GameObject(i.ToString());
+            newChunk.transform.parent = this.transform;
+            worldChunks[i] = newChunk;
+        }
     }
 
     public void GenerateTerrain()
@@ -135,7 +151,11 @@ public class TerrainGeneration : MonoBehaviour
     public void PlaceTile(Sprite tileSprite, float x, float y)
     {
         GameObject newTile = new GameObject();
-        newTile.transform.parent = this.transform;
+
+        int chunkCoord = Mathf.RoundToInt(x / chunkSize) * chunkSize;
+        chunkCoord /= chunkSize;
+        newTile.transform.parent = worldChunks[chunkCoord].transform;
+
         newTile.AddComponent<SpriteRenderer>();
         newTile.GetComponent<SpriteRenderer>().sprite = tileSprite;
         newTile.name = tileSprite.name;
