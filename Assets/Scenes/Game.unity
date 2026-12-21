@@ -247,22 +247,21 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 39840a2f115c5fa4396f031645c2c288, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  dirtLayerHeight: 5
   grass: {fileID: 21300000, guid: a0e76f63ca3413e46a73de726368a140, type: 3}
   dirt: {fileID: 21300000, guid: 24ad3528490e50746a99ae1dfcb466b4, type: 3}
   stone: {fileID: 21300000, guid: a10cd93f7978270488e43cd18eab1ab3, type: 3}
   log: {fileID: 21300000, guid: dacaf28b1b9348c4c83df3f2eb41ddd3, type: 3}
   leaf: {fileID: 21300000, guid: 19f6e759a80cca643af9f9f919c8a7ce, type: 3}
-  treeChance: 25
+  treeChance: 15
   minTreeHeight: 3
   maxTreeHeight: 7
   generateCaves: 1
+  dirtLayerHeight: 5
   surfaceValue: 0.25
   worldSize: 100
-  caveFreq: 0.08
-  terrainFreq: 0.04
   heightMultiplier: 25
   heightAddition: 25
+  caveFreq: 0.08
+  terrainFreq: 0.04
   seed: 0
   noiseTexture: {fileID: 0}
-  worldTiles: []
