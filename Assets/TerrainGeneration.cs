@@ -1,24 +1,36 @@
 ﻿using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
 
 public class TerrainGeneration : MonoBehaviour
 {
-    public int dirtLayerHeight = 5;
-
+    [Header("Tile Sprites")]
     public Sprite grass;
     public Sprite dirt;
     public Sprite stone;
+    public Sprite log;
+    public Sprite leaf;
 
+    [Header("Trees")]
+    public int treeChance = 10;
+    public int minTreeHeight = 3;
+    public int maxTreeHeight = 5;
+
+    [Header("Generation Settings")]
     public bool generateCaves = true;
+    public int dirtLayerHeight = 5;
     public float surfaceValue = 0.25f;
     public int worldSize = 100;
-    public float caveFreq = 0.05f;
-    public float terrainFreq = 0.05f;
     public float heightMultiplier = 4f;
     public int heightAddition = 25;
-
+    
+    [Header("Noise Settings")]
+    public float caveFreq = 0.05f;
+    public float terrainFreq = 0.05f;
     public float seed;
     public Texture2D noiseTexture;
+
+    private List<Vector2> worldTiles = new List<Vector2>();
 
     private void Start()
     {
@@ -40,31 +52,38 @@ public class TerrainGeneration : MonoBehaviour
                 {
                     tileSprite = stone;
                 }
-                else
+                else if (y < height - 1)
                 {
                     tileSprite = dirt;
+                }
+                else
+                {
+                    // top layer of our terrian
+                    tileSprite = grass;
                 }
 
                 if(generateCaves)
                 {
                     if (noiseTexture.GetPixel(x, y).r > surfaceValue)
                     {
-                        GameObject newTile = new GameObject();
-                        newTile.transform.parent = this.transform;
-                        newTile.AddComponent<SpriteRenderer>();
-                        newTile.GetComponent<SpriteRenderer>().sprite = tileSprite;
-                        newTile.name = tileSprite.name;
-                        newTile.transform.position = new Vector2(x + 0.5f, y + 0.5f);
+                        PlaceTile(tileSprite, x, y);
                     }
                 }
                 else
                 {
-                    GameObject newTile = new GameObject();
-                    newTile.transform.parent = this.transform;
-                    newTile.AddComponent<SpriteRenderer>();
-                    newTile.GetComponent<SpriteRenderer>().sprite = tileSprite;
-                    newTile.name = tileSprite.name;
-                    newTile.transform.position = new Vector2(x + 0.5f, y + 0.5f);
+                    PlaceTile(tileSprite, x, y);
+                }
+
+                if (y >= height - 1)
+                {
+                    int t = Random.Range(0, treeChance);
+                    if (t == 1)
+                    {
+                        if (worldTiles.Contains(new Vector2(x, y)))
+                        {
+                            GenerateTree(x, y + 1);
+                        }
+                    }
                 }
             }
         }
@@ -84,5 +103,38 @@ public class TerrainGeneration : MonoBehaviour
         }
 
         noiseTexture.Apply();
+    }
+
+    void GenerateTree(float x, float y)
+    {
+        // generate log
+        int treeHeight = Random.Range(minTreeHeight, maxTreeHeight);
+        for (int i = 0; i < treeHeight; i++)
+        {
+            PlaceTile(log, x, y + i);
+        }
+
+        // generate leaves
+        PlaceTile(leaf, x, y + treeHeight);
+        PlaceTile(leaf, x, y + treeHeight + 1);
+        PlaceTile(leaf, x, y + treeHeight + 2);
+
+        PlaceTile(leaf, x - 1, y + treeHeight);
+        PlaceTile(leaf, x - 1, y + treeHeight + 1);
+
+        PlaceTile(leaf, x + 1, y + treeHeight);
+        PlaceTile(leaf, x + 1, y + treeHeight + 1);
+    }
+
+    public void PlaceTile(Sprite tileSprite, float x, float y)
+    {
+        GameObject newTile = new GameObject();
+        newTile.transform.parent = this.transform;
+        newTile.AddComponent<SpriteRenderer>();
+        newTile.GetComponent<SpriteRenderer>().sprite = tileSprite;
+        newTile.name = tileSprite.name;
+        newTile.transform.position = new Vector2(x + 0.5f, y + 0.5f);
+
+        worldTiles.Add(newTile.transform.position - (Vector3.one * 0.5f));
     }
 }
