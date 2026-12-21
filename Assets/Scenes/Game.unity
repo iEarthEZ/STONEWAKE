@@ -215,7 +215,7 @@ GameObject:
   - component: {fileID: 1287520722}
   - component: {fileID: 1287520723}
   m_Layer: 0
-  m_Name: GameObject
+  m_Name: Terrain
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -247,7 +247,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 39840a2f115c5fa4396f031645c2c288, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  tile: {fileID: 21300000, guid: 17ce3411fb038b74eb1dc936cfeee88d, type: 3}
   worldSize: 100
-  noiseFreq: 0.05
+  caveFreq: 0.08
+  terrainFreq: 0.04
+  heightMultiplier: 25
+  heightAddition: 25
   seed: 0
   noiseTexture: {fileID: 0}
