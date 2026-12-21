@@ -39,12 +39,12 @@ public class TerrainGeneration : MonoBehaviour
         seed = Random.Range(-10000f, 10000f);
         GenerateNoiseTexture();
         CreateChunks();
-        //GenerateTerrain();
+        GenerateTerrain();
     }
 
     public void CreateChunks()
     {
-        int numChunks = worldSize / chunkSize;
+        int numChunks = Mathf.CeilToInt((float)worldSize / chunkSize);
         worldChunks = new GameObject[numChunks];
 
         for (int i = 0; i < numChunks; i++)
@@ -121,7 +121,7 @@ public class TerrainGeneration : MonoBehaviour
         noiseTexture.Apply();
     }
 
-    void GenerateTree(float x, float y)
+    void GenerateTree(int x, int y)
     {
         // generate log
         int treeHeight = Random.Range(minTreeHeight, maxTreeHeight);
@@ -148,19 +148,32 @@ public class TerrainGeneration : MonoBehaviour
         PlaceTile(leaf, x + 2, y + treeHeight);
     }
 
+    
     public void PlaceTile(Sprite tileSprite, float x, float y)
     {
+        if (x < 0 || x >= worldSize || y < 0 || y >= worldSize)
+        {
+            return;
+        }
+
+        int chunkCoord = Mathf.FloorToInt(x / chunkSize);
+
+        if (chunkCoord < 0 || chunkCoord >= worldChunks.Length)
+        {
+            return;
+        }
+
         GameObject newTile = new GameObject();
 
-        int chunkCoord = Mathf.RoundToInt(x / chunkSize) * chunkSize;
-        chunkCoord /= chunkSize;
         newTile.transform.parent = worldChunks[chunkCoord].transform;
 
-        newTile.AddComponent<SpriteRenderer>();
-        newTile.GetComponent<SpriteRenderer>().sprite = tileSprite;
+        SpriteRenderer renderer = newTile.AddComponent<SpriteRenderer>();
+        renderer.sprite = tileSprite;
+
         newTile.name = tileSprite.name;
         newTile.transform.position = new Vector2(x + 0.5f, y + 0.5f);
 
         worldTiles.Add(newTile.transform.position - (Vector3.one * 0.5f));
     }
+
 }

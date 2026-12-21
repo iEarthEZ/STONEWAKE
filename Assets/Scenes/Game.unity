@@ -255,13 +255,16 @@ MonoBehaviour:
   treeChance: 10
   minTreeHeight: 4
   maxTreeHeight: 7
+  chunkSize: 20
+  worldSize: 100
   generateCaves: 1
   dirtLayerHeight: 5
   surfaceValue: 0.25
-  worldSize: 100
   heightMultiplier: 25
   heightAddition: 25
   caveFreq: 0.08
   terrainFreq: 0.04
   seed: 0
   noiseTexture: {fileID: 0}
+  worldChunks: []
+  worldTiles: []
