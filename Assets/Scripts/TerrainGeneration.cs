@@ -31,8 +31,8 @@ public class TerrainGeneration : MonoBehaviour
     public float seed;
     public Texture2D noiseTexture;
 
-    public GameObject[] worldChunks;
-    public List<Vector2> worldTiles = new List<Vector2>();
+    private GameObject[] worldChunks;
+    private List<Vector2> worldTiles = new List<Vector2>();
 
     private void Start()
     {
