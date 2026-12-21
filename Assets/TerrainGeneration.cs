@@ -3,8 +3,13 @@ using UnityEngine;
 
 public class TerrainGeneration : MonoBehaviour
 {
-    public Sprite tile;
+    public int dirtLayerHeight = 5;
 
+    public Sprite grass;
+    public Sprite dirt;
+    public Sprite stone;
+
+    public bool generateCaves = true;
     public float surfaceValue = 0.25f;
     public int worldSize = 100;
     public float caveFreq = 0.05f;
@@ -30,12 +35,35 @@ public class TerrainGeneration : MonoBehaviour
             
             for (int y = 0; y < height; y++)
             {
-                if (noiseTexture.GetPixel(x, y).r > surfaceValue)
+                Sprite tileSprite;
+                if (y < height - dirtLayerHeight)
                 {
-                    GameObject newTile = new GameObject(name = "tile");
+                    tileSprite = stone;
+                }
+                else
+                {
+                    tileSprite = dirt;
+                }
+
+                if(generateCaves)
+                {
+                    if (noiseTexture.GetPixel(x, y).r > surfaceValue)
+                    {
+                        GameObject newTile = new GameObject();
+                        newTile.transform.parent = this.transform;
+                        newTile.AddComponent<SpriteRenderer>();
+                        newTile.GetComponent<SpriteRenderer>().sprite = tileSprite;
+                        newTile.name = tileSprite.name;
+                        newTile.transform.position = new Vector2(x + 0.5f, y + 0.5f);
+                    }
+                }
+                else
+                {
+                    GameObject newTile = new GameObject();
                     newTile.transform.parent = this.transform;
                     newTile.AddComponent<SpriteRenderer>();
-                    newTile.GetComponent<SpriteRenderer>().sprite = tile;
+                    newTile.GetComponent<SpriteRenderer>().sprite = tileSprite;
+                    newTile.name = tileSprite.name;
                     newTile.transform.position = new Vector2(x + 0.5f, y + 0.5f);
                 }
             }
