@@ -247,13 +247,13 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 39840a2f115c5fa4396f031645c2c288, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  grass: {fileID: 21300000, guid: a0e76f63ca3413e46a73de726368a140, type: 3}
-  dirt: {fileID: 21300000, guid: 24ad3528490e50746a99ae1dfcb466b4, type: 3}
-  stone: {fileID: 21300000, guid: a10cd93f7978270488e43cd18eab1ab3, type: 3}
-  log: {fileID: 21300000, guid: dacaf28b1b9348c4c83df3f2eb41ddd3, type: 3}
-  leaf: {fileID: 21300000, guid: 19f6e759a80cca643af9f9f919c8a7ce, type: 3}
-  treeChance: 15
-  minTreeHeight: 3
+  grass: {fileID: 21300000, guid: 84aaea4725016f04680cc6a167ed92e7, type: 3}
+  dirt: {fileID: 21300000, guid: cc5b50bc56336fa4fa5e8fd40bc03b6f, type: 3}
+  stone: {fileID: 21300000, guid: 53a03e8474d7a0745b275c35efc2c963, type: 3}
+  log: {fileID: 21300000, guid: 420ee0238ab5c7a429b4f184ab79f2b3, type: 3}
+  leaf: {fileID: 21300000, guid: e8af0b3e9de2a4b4ba2a2ee6ac68aa70, type: 3}
+  treeChance: 10
+  minTreeHeight: 4
   maxTreeHeight: 7
   generateCaves: 1
   dirtLayerHeight: 5

@@ -115,15 +115,21 @@ public class TerrainGeneration : MonoBehaviour
         }
 
         // generate leaves
-        PlaceTile(leaf, x, y + treeHeight);
-        PlaceTile(leaf, x, y + treeHeight + 1);
+        PlaceTile(leaf, x, y + treeHeight + 3);
+
         PlaceTile(leaf, x, y + treeHeight + 2);
+        PlaceTile(leaf, x - 1, y + treeHeight + 2);
+        PlaceTile(leaf, x + 1, y + treeHeight + 2);
 
-        PlaceTile(leaf, x - 1, y + treeHeight);
+        PlaceTile(leaf, x, y + treeHeight + 1);
         PlaceTile(leaf, x - 1, y + treeHeight + 1);
-
-        PlaceTile(leaf, x + 1, y + treeHeight);
         PlaceTile(leaf, x + 1, y + treeHeight + 1);
+
+        PlaceTile(leaf, x, y + treeHeight);
+        PlaceTile(leaf, x - 1, y + treeHeight);
+        PlaceTile(leaf, x + 1, y + treeHeight);
+        PlaceTile(leaf, x - 2, y + treeHeight);
+        PlaceTile(leaf, x + 2, y + treeHeight);
     }
 
     public void PlaceTile(Sprite tileSprite, float x, float y)
