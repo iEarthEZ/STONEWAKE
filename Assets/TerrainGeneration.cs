@@ -10,6 +10,7 @@ public class TerrainGeneration : MonoBehaviour
 
     private void Start()
     {
+        seed = Random.Range(-10000f, 10000f);
         GenerateNoiseTexture();
     }
 
@@ -21,7 +22,7 @@ public class TerrainGeneration : MonoBehaviour
         {
             for (int y = 0; y < noiseTexture.height; y++)
             {
-                float v = Mathf.PerlinNoise(x, y);
+                float v = Mathf.PerlinNoise((x + seed) * noiseFreq, (y + seed) * noiseFreq);
                 noiseTexture.SetPixel(x, y, new Color(v, v, v));
             }
         }
