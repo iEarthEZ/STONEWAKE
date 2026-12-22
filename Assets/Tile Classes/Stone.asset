@@ -13,4 +13,6 @@ MonoBehaviour:
   m_Name: Stone
   m_EditorClassIdentifier: 
   tileName: Stone
-  tileSprite: {fileID: 21300000, guid: 990c1296a11f0284a9cee7fc8bd97cce, type: 3}
+  tileSprites:
+  - {fileID: 21300000, guid: 990c1296a11f0284a9cee7fc8bd97cce, type: 3}
+  - {fileID: 21300000, guid: 903e93ea89a25074da605811a044853f, type: 3}

@@ -1,18 +1,12 @@
 ﻿using System.Collections;
-using System.Collections.Generic;
 using UnityEngine;
 
-public class OreClass : MonoBehaviour
+[System.Serializable]
+public class OreClass
 {
-    // Start is called before the first frame update
-    void Start()
-    {
-        
-    }
-
-    // Update is called once per frame
-    void Update()
-    {
-        
-    }
+    public string name;
+    public float rarity;
+    public float size;
+    public int maxSpawnHeight;
+    public Texture2D spreadTexture;
 }

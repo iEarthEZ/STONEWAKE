@@ -7,6 +7,9 @@ public class TerrainGeneration : MonoBehaviour
     [Header("Tile Atlas")]
     public TileAtlas tileAtlas;
 
+    [Header("Addons")]
+    public int tallGrassChance = 10;
+
     [Header("Trees")]
     public int treeChance = 10;
     public int minTreeHeight = 3;
@@ -28,56 +31,51 @@ public class TerrainGeneration : MonoBehaviour
     public Texture2D caveNoiseTexture;
 
     [Header("Ore Settings")]
-    public float coalRarity, coalSize;
-    public float ironRarity, ironSize;
-    public float goldRarity, goldSize;
-    public float diamondRarity, diamondSize;
-    public Texture2D coalSpread;
-    public Texture2D ironSpread;
-    public Texture2D goldSpread;
-    public Texture2D diamondSpread;
+    public OreClass[] ores;
+    // public float coalRarity, coalSize;
+    // public float ironRarity, ironSize;
+    // public float goldRarity, goldSize;
+    // public float diamondRarity, diamondSize;
+    // public Texture2D coalSpread;
+    // public Texture2D ironSpread;
+    // public Texture2D goldSpread;
+    // public Texture2D diamondSpread;
 
     private GameObject[] worldChunks;
     private List<Vector2> worldTiles = new List<Vector2>();
 
     private void OnValidate()
     {
-        if (caveNoiseTexture == null)
-        {
-            caveNoiseTexture = new Texture2D(worldSize, worldSize);
-            coalSpread = new Texture2D(worldSize, worldSize);
-            ironSpread = new Texture2D(worldSize, worldSize);
-            goldSpread = new Texture2D(worldSize, worldSize);
-            diamondSpread = new Texture2D(worldSize, worldSize);
-        }
-
+        caveNoiseTexture = new Texture2D(worldSize, worldSize);
+        ores[0].spreadTexture = new Texture2D(worldSize, worldSize);
+        ores[1].spreadTexture = new Texture2D(worldSize, worldSize);
+        ores[2].spreadTexture = new Texture2D(worldSize, worldSize);
+        ores[3].spreadTexture = new Texture2D(worldSize, worldSize);
+        
         GenerateNoiseTexture(caveFreq, surfaceValue, caveNoiseTexture);
         // ores
-        GenerateNoiseTexture(coalRarity, coalSize, coalSpread);
-        GenerateNoiseTexture(ironRarity, ironSize, ironSpread);
-        GenerateNoiseTexture(goldRarity, goldSize, goldSpread);
-        GenerateNoiseTexture(diamondRarity, diamondSize, diamondSpread);
+        GenerateNoiseTexture(ores[0].rarity, ores[0].size, ores[0].spreadTexture);
+        GenerateNoiseTexture(ores[1].rarity, ores[1].size, ores[1].spreadTexture);
+        GenerateNoiseTexture(ores[2].rarity, ores[2].size, ores[2].spreadTexture);
+        GenerateNoiseTexture(ores[3].rarity, ores[3].size, ores[3].spreadTexture);
     }
 
     private void Start()
     {
         seed = Random.Range(-10000f, 10000f);
         
-        if (caveNoiseTexture == null)
-        {
-            caveNoiseTexture = new Texture2D(worldSize, worldSize);
-            coalSpread = new Texture2D(worldSize, worldSize);
-            ironSpread = new Texture2D(worldSize, worldSize);
-            goldSpread = new Texture2D(worldSize, worldSize);
-            diamondSpread = new Texture2D(worldSize, worldSize);
-        }
+        caveNoiseTexture = new Texture2D(worldSize, worldSize);
+        ores[0].spreadTexture = new Texture2D(worldSize, worldSize);
+        ores[1].spreadTexture = new Texture2D(worldSize, worldSize);
+        ores[2].spreadTexture = new Texture2D(worldSize, worldSize);
+        ores[3].spreadTexture = new Texture2D(worldSize, worldSize);
 
         GenerateNoiseTexture(caveFreq, surfaceValue, caveNoiseTexture);
         // ores
-        GenerateNoiseTexture(coalRarity, coalSize, coalSpread);
-        GenerateNoiseTexture(ironRarity, ironSize, ironSpread);
-        GenerateNoiseTexture(goldRarity, goldSize, goldSpread);
-        GenerateNoiseTexture(diamondRarity, diamondSize, diamondSpread);
+        GenerateNoiseTexture(ores[0].rarity, ores[0].size, ores[0].spreadTexture);
+        GenerateNoiseTexture(ores[1].rarity, ores[1].size, ores[1].spreadTexture);
+        GenerateNoiseTexture(ores[2].rarity, ores[2].size, ores[2].spreadTexture);
+        GenerateNoiseTexture(ores[3].rarity, ores[3].size, ores[3].spreadTexture);
 
         CreateChunks();
         GenerateTerrain();
@@ -104,40 +102,41 @@ public class TerrainGeneration : MonoBehaviour
             
             for (int y = 0; y < height; y++)
             {
-                Sprite tileSprite;
+                Sprite[] tileSprites;
                 if (y < height - dirtLayerHeight)
                 {
-                    if (coalSpread.GetPixel(x, y).r > 0.5f)
-                        tileSprite = tileAtlas.coal.tileSprite;
-                    else if (ironSpread.GetPixel(x, y).r > 0.5f)
-                        tileSprite = tileAtlas.iron.tileSprite;
-                    else if (goldSpread.GetPixel(x, y).r > 0.5f)
-                        tileSprite = tileAtlas.gold.tileSprite;
-                    else if (diamondSpread.GetPixel(x, y).r > 0.5f)
-                        tileSprite = tileAtlas.diamond.tileSprite;
-                    else
-                        tileSprite = tileAtlas.stone.tileSprite;
+                    tileSprites = tileAtlas.stone.tileSprites;
+
+                    if (ores[0].spreadTexture.GetPixel(x, y).r > 0.5f && height - y > ores[0].maxSpawnHeight)
+                        tileSprites = tileAtlas.coal.tileSprites;
+                    if (ores[1].spreadTexture.GetPixel(x, y).r > 0.5f && height - y > ores[1].maxSpawnHeight)
+                        tileSprites = tileAtlas.iron.tileSprites;
+                    if (ores[2].spreadTexture.GetPixel(x, y).r > 0.5f && height - y > ores[2].maxSpawnHeight)
+                        tileSprites = tileAtlas.gold.tileSprites;
+                    if (ores[3].spreadTexture.GetPixel(x, y).r > 0.5f && height - y > ores[3].maxSpawnHeight)
+                        tileSprites = tileAtlas.diamond.tileSprites;
+                        
                 }
                 else if (y < height - 1)
                 {
-                    tileSprite = tileAtlas.dirt.tileSprite;
+                    tileSprites = tileAtlas.dirt.tileSprites;
                 }
                 else
                 {
                     // top layer of our terrian
-                    tileSprite = tileAtlas.grass.tileSprite;
+                    tileSprites = tileAtlas.grass.tileSprites;
                 }
 
                 if(generateCaves)
                 {
                     if (caveNoiseTexture.GetPixel(x, y).r > 0.5f)
                     {
-                        PlaceTile(tileSprite, x, y);
+                        PlaceTile(tileSprites, x, y);
                     }
                 }
                 else
                 {
-                    PlaceTile(tileSprite, x, y);
+                    PlaceTile(tileSprites, x, y);
                 }
 
                 if (y >= height - 1)
@@ -145,9 +144,22 @@ public class TerrainGeneration : MonoBehaviour
                     int t = Random.Range(0, treeChance);
                     if (t == 1)
                     {
+                        // generate tree
                         if (worldTiles.Contains(new Vector2(x, y)))
                         {
                             GenerateTree(x, y + 1);
+                        }
+                    }
+                    else
+                    {
+                        // generate tall grass
+                        int i = Random.Range(0, tallGrassChance);
+                        if (i == 1)
+                        {
+                            if (worldTiles.Contains(new Vector2(x, y)))
+                            {
+                                PlaceTile(tileAtlas.tallGrass.tileSprites, x, y + 1);
+                            }
                         }
                     }
                 }
@@ -178,29 +190,29 @@ public class TerrainGeneration : MonoBehaviour
         int treeHeight = Random.Range(minTreeHeight, maxTreeHeight);
         for (int i = 0; i < treeHeight; i++)
         {
-            PlaceTile(tileAtlas.log.tileSprite, x, y + i);
+            PlaceTile(tileAtlas.log.tileSprites, x, y + i);
         }
 
         // generate leaves
-        PlaceTile(tileAtlas.leaf.tileSprite, x, y + treeHeight + 3);
+        PlaceTile(tileAtlas.leaf.tileSprites, x, y + treeHeight + 3);
 
-        PlaceTile(tileAtlas.leaf.tileSprite, x, y + treeHeight + 2);
-        PlaceTile(tileAtlas.leaf.tileSprite, x - 1, y + treeHeight + 2);
-        PlaceTile(tileAtlas.leaf.tileSprite, x + 1, y + treeHeight + 2);
+        PlaceTile(tileAtlas.leaf.tileSprites, x, y + treeHeight + 2);
+        PlaceTile(tileAtlas.leaf.tileSprites, x - 1, y + treeHeight + 2);
+        PlaceTile(tileAtlas.leaf.tileSprites, x + 1, y + treeHeight + 2);
 
-        PlaceTile(tileAtlas.leaf.tileSprite, x, y + treeHeight + 1);
-        PlaceTile(tileAtlas.leaf.tileSprite, x - 1, y + treeHeight + 1);
-        PlaceTile(tileAtlas.leaf.tileSprite, x + 1, y + treeHeight + 1);
+        PlaceTile(tileAtlas.leaf.tileSprites, x, y + treeHeight + 1);
+        PlaceTile(tileAtlas.leaf.tileSprites, x - 1, y + treeHeight + 1);
+        PlaceTile(tileAtlas.leaf.tileSprites, x + 1, y + treeHeight + 1);
 
-        PlaceTile(tileAtlas.leaf.tileSprite, x, y + treeHeight);
-        PlaceTile(tileAtlas.leaf.tileSprite, x - 1, y + treeHeight);
-        PlaceTile(tileAtlas.leaf.tileSprite, x + 1, y + treeHeight);
-        PlaceTile(tileAtlas.leaf.tileSprite, x - 2, y + treeHeight);
-        PlaceTile(tileAtlas.leaf.tileSprite, x + 2, y + treeHeight);
+        PlaceTile(tileAtlas.leaf.tileSprites, x, y + treeHeight);
+        PlaceTile(tileAtlas.leaf.tileSprites, x - 1, y + treeHeight);
+        PlaceTile(tileAtlas.leaf.tileSprites, x + 1, y + treeHeight);
+        PlaceTile(tileAtlas.leaf.tileSprites, x - 2, y + treeHeight);
+        PlaceTile(tileAtlas.leaf.tileSprites, x + 2, y + treeHeight);
     }
 
     
-    public void PlaceTile(Sprite tileSprite, float x, float y)
+    public void PlaceTile(Sprite[] tileSprites, float x, float y)
     {
         if (x < 0 || x >= worldSize || y < 0 || y >= worldSize)
         {
@@ -218,10 +230,11 @@ public class TerrainGeneration : MonoBehaviour
 
         newTile.transform.parent = worldChunks[chunkCoord].transform;
 
+        int spriteIndex = Random.Range(0, tileSprites.Length);
         SpriteRenderer renderer = newTile.AddComponent<SpriteRenderer>();
-        renderer.sprite = tileSprite;
+        renderer.sprite = tileSprites[spriteIndex];
 
-        newTile.name = tileSprite.name;
+        newTile.name = tileSprites[0].name;
         newTile.transform.position = new Vector2(x + 0.5f, y + 0.5f);
 
         worldTiles.Add(newTile.transform.position - (Vector3.one * 0.5f));

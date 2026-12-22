@@ -12,6 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9904b257be55b0145a913b7c4a0e5ec1, type: 3}
   m_Name: TileAtlas
   m_EditorClassIdentifier: 
+  tallGrass: {fileID: 11400000, guid: 6d3014f9152b646429de2e0c9b9e1ad6, type: 2}
   grass: {fileID: 11400000, guid: 62bf239ae1ae0d14a96ec83d4906fd3f, type: 2}
   dirt: {fileID: 11400000, guid: 5856be11bd157be4185873cac2fae0ab, type: 2}
   stone: {fileID: 11400000, guid: 659d3b8de1407c64bb4321131b82d3ae, type: 2}

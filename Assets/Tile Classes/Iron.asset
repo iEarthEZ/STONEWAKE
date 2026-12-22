@@ -13,4 +13,6 @@ MonoBehaviour:
   m_Name: Iron
   m_EditorClassIdentifier: 
   tileName: Iron
-  tileSprite: {fileID: 21300000, guid: 990c1296a11f0284a9cee7fc8bd97cce, type: 3}
+  tileSprites:
+  - {fileID: 21300000, guid: 50ca7ff4299b3ef439c8c3cba4996ca5, type: 3}
+  - {fileID: 21300000, guid: 8fc7d769dcc91bd4dac8dade8b2e5af2, type: 3}
