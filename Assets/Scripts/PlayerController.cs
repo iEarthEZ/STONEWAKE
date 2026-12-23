@@ -8,13 +8,14 @@ public class PlayerController : MonoBehaviour
     public bool onGround;
 
     private Rigidbody2D rb;
+    private Animator anim;
+    private float horizontal;
 
-    private SpriteRenderer spriteRenderer;
 
     private void Start()
     {
         rb = GetComponent<Rigidbody2D>();
-        spriteRenderer = GetComponent<SpriteRenderer>();
+        anim = GetComponent<Animator>();
     }
 
     private void OnTriggerStay2D(Collider2D  col)
@@ -31,7 +32,7 @@ public class PlayerController : MonoBehaviour
 
     private void FixedUpdate()
     {
-        float horizontal = Input.GetAxis("Horizontal");
+        horizontal = Input.GetAxisRaw("Horizontal");
         float jump = Input.GetAxisRaw("Jump");
         float vertical = Input.GetAxisRaw("Vertical");
 
@@ -48,5 +49,10 @@ public class PlayerController : MonoBehaviour
         }
 
         rb.velocity = movement;
+    }
+
+    private void Update()
+    {
+        anim.SetFloat("horizontal", horizontal);
     }
 }
