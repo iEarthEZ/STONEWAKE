@@ -32,14 +32,6 @@ public class TerrainGeneration : MonoBehaviour
 
     [Header("Ore Settings")]
     public OreClass[] ores;
-    // public float coalRarity, coalSize;
-    // public float ironRarity, ironSize;
-    // public float goldRarity, goldSize;
-    // public float diamondRarity, diamondSize;
-    // public Texture2D coalSpread;
-    // public Texture2D ironSpread;
-    // public Texture2D goldSpread;
-    // public Texture2D diamondSpread;
 
     private GameObject[] worldChunks;
     private List<Vector2> worldTiles = new List<Vector2>();
@@ -131,12 +123,12 @@ public class TerrainGeneration : MonoBehaviour
                 {
                     if (caveNoiseTexture.GetPixel(x, y).r > 0.5f)
                     {
-                        PlaceTile(tileSprites, x, y);
+                        PlaceTile(tileSprites, x, y, false);
                     }
                 }
                 else
                 {
-                    PlaceTile(tileSprites, x, y);
+                    PlaceTile(tileSprites, x, y, false);
                 }
 
                 if (y >= height - 1)
@@ -158,7 +150,7 @@ public class TerrainGeneration : MonoBehaviour
                         {
                             if (worldTiles.Contains(new Vector2(x, y)))
                             {
-                                PlaceTile(tileAtlas.tallGrass.tileSprites, x, y + 1);
+                                PlaceTile(tileAtlas.tallGrass.tileSprites, x, y + 1, true);
                             }
                         }
                     }
@@ -190,29 +182,29 @@ public class TerrainGeneration : MonoBehaviour
         int treeHeight = Random.Range(minTreeHeight, maxTreeHeight);
         for (int i = 0; i < treeHeight; i++)
         {
-            PlaceTile(tileAtlas.log.tileSprites, x, y + i);
+            PlaceTile(tileAtlas.log.tileSprites, x, y + i, true);
         }
 
         // generate leaves
-        PlaceTile(tileAtlas.leaf.tileSprites, x, y + treeHeight + 3);
+        PlaceTile(tileAtlas.leaf.tileSprites, x, y + treeHeight + 3, true);
 
-        PlaceTile(tileAtlas.leaf.tileSprites, x, y + treeHeight + 2);
-        PlaceTile(tileAtlas.leaf.tileSprites, x - 1, y + treeHeight + 2);
-        PlaceTile(tileAtlas.leaf.tileSprites, x + 1, y + treeHeight + 2);
+        PlaceTile(tileAtlas.leaf.tileSprites, x, y + treeHeight + 2, true);
+        PlaceTile(tileAtlas.leaf.tileSprites, x - 1, y + treeHeight + 2, true);
+        PlaceTile(tileAtlas.leaf.tileSprites, x + 1, y + treeHeight + 2, true);
 
-        PlaceTile(tileAtlas.leaf.tileSprites, x, y + treeHeight + 1);
-        PlaceTile(tileAtlas.leaf.tileSprites, x - 1, y + treeHeight + 1);
-        PlaceTile(tileAtlas.leaf.tileSprites, x + 1, y + treeHeight + 1);
+        PlaceTile(tileAtlas.leaf.tileSprites, x, y + treeHeight + 1, true);
+        PlaceTile(tileAtlas.leaf.tileSprites, x - 1, y + treeHeight + 1, true);
+        PlaceTile(tileAtlas.leaf.tileSprites, x + 1, y + treeHeight + 1, true);
 
-        PlaceTile(tileAtlas.leaf.tileSprites, x, y + treeHeight);
-        PlaceTile(tileAtlas.leaf.tileSprites, x - 1, y + treeHeight);
-        PlaceTile(tileAtlas.leaf.tileSprites, x + 1, y + treeHeight);
-        PlaceTile(tileAtlas.leaf.tileSprites, x - 2, y + treeHeight);
-        PlaceTile(tileAtlas.leaf.tileSprites, x + 2, y + treeHeight);
+        PlaceTile(tileAtlas.leaf.tileSprites, x, y + treeHeight, true);
+        PlaceTile(tileAtlas.leaf.tileSprites, x - 1, y + treeHeight, true);
+        PlaceTile(tileAtlas.leaf.tileSprites, x + 1, y + treeHeight, true);
+        PlaceTile(tileAtlas.leaf.tileSprites, x - 2, y + treeHeight, true);
+        PlaceTile(tileAtlas.leaf.tileSprites, x + 2, y + treeHeight, true);
     }
 
     
-    public void PlaceTile(Sprite[] tileSprites, float x, float y)
+    public void PlaceTile(Sprite[] tileSprites, float x, float y, bool backgroundElement)
     {
         if (x < 0 || x >= worldSize || y < 0 || y >= worldSize)
         {
@@ -232,6 +224,15 @@ public class TerrainGeneration : MonoBehaviour
 
         int spriteIndex = Random.Range(0, tileSprites.Length);
         SpriteRenderer renderer = newTile.AddComponent<SpriteRenderer>();
+        renderer.sortingOrder = -5;
+
+        if(!backgroundElement)
+        {
+            newTile.AddComponent<BoxCollider2D>();
+            newTile.GetComponent<BoxCollider2D>().size = Vector2.one;
+            newTile.tag = "Ground";
+        }
+
         renderer.sprite = tileSprites[spriteIndex];
 
         newTile.name = tileSprites[0].name;

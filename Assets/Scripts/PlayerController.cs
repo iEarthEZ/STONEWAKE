@@ -37,9 +37,9 @@ public class PlayerController : MonoBehaviour
         float vertical = Input.GetAxisRaw("Vertical");
 
         if (horizontal > 0)
-            transform.localScale = new Vector3(-1, 1, 1);
+            transform.localScale = new Vector3(-0.5f, 0.5f, 1);
         else if (horizontal < 0)
-            transform.localScale = new Vector3(1, 1, 1);
+            transform.localScale = new Vector3(0.5f, 0.5f, 1);
 
         Vector2 movement = new Vector2(horizontal * moveSpeed, rb.velocity.y);
         if (vertical > 0.1f || jump > 0.1f)

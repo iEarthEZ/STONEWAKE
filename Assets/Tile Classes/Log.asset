@@ -15,3 +15,4 @@ MonoBehaviour:
   tileName: Log
   tileSprites:
   - {fileID: 21300000, guid: 420ee0238ab5c7a429b4f184ab79f2b3, type: 3}
+  isSolid: 0
