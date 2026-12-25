@@ -38,6 +38,7 @@ public class TerrainGeneration : MonoBehaviour
     private GameObject[] worldChunks;
     private List<GameObject> worldTileObjects = new List<GameObject>();
     private List<Vector2> worldTiles = new List<Vector2>();
+    private List<TileClass> worldTileClasses = new List<TileClass>();
 
     private void Start()
     {
@@ -101,41 +102,41 @@ public class TerrainGeneration : MonoBehaviour
 
             for (int y = 0; y < height; y++)
             {
-                Sprite[] tileSprites;
+                TileClass tileClass;
                 if (y < height - dirtLayerHeight)
                 {
-                    tileSprites = tileAtlas.stone.tileSprites;
+                    tileClass = tileAtlas.stone;
 
                     if (ores[0].spreadTexture.GetPixel(x, y).r > 0.5f && height - y > ores[0].maxSpawnHeight)
-                        tileSprites = tileAtlas.coal.tileSprites;
+                        tileClass = tileAtlas.coal;
                     if (ores[1].spreadTexture.GetPixel(x, y).r > 0.5f && height - y > ores[1].maxSpawnHeight)
-                        tileSprites = tileAtlas.iron.tileSprites;
+                        tileClass = tileAtlas.iron;
                     if (ores[2].spreadTexture.GetPixel(x, y).r > 0.5f && height - y > ores[2].maxSpawnHeight)
-                        tileSprites = tileAtlas.gold.tileSprites;
+                        tileClass = tileAtlas.gold;
                     if (ores[3].spreadTexture.GetPixel(x, y).r > 0.5f && height - y > ores[3].maxSpawnHeight)
-                        tileSprites = tileAtlas.diamond.tileSprites;
+                        tileClass = tileAtlas.diamond;
                         
                 }
                 else if (y < height - 1)
                 {
-                    tileSprites = tileAtlas.dirt.tileSprites;
+                    tileClass = tileAtlas.dirt;
                 }
                 else
                 {
                     // top layer of our terrian
-                    tileSprites = tileAtlas.grass.tileSprites;
+                    tileClass = tileAtlas.grass;
                 }
 
                 if(generateCaves)
                 {
                     if (caveNoiseTexture.GetPixel(x, y).r > 0.5f)
                     {
-                        PlaceTile(tileSprites, x, y, false);
+                        PlaceTile(tileClass, x, y);
                     }
                 }
                 else
                 {
-                    PlaceTile(tileSprites, x, y, false);
+                    PlaceTile(tileClass, x, y);
                 }
 
                 if (y >= height - 1)
@@ -157,7 +158,7 @@ public class TerrainGeneration : MonoBehaviour
                         {
                             if (worldTiles.Contains(new Vector2(x, y)))
                             {
-                                PlaceTile(tileAtlas.tallGrass.tileSprites, x, y + 1, true);
+                                PlaceTile(tileAtlas.tallGrass, x, y + 1);
                             }
                         }
                     }
@@ -189,25 +190,25 @@ public class TerrainGeneration : MonoBehaviour
         int treeHeight = Random.Range(minTreeHeight, maxTreeHeight);
         for (int i = 0; i < treeHeight; i++)
         {
-            PlaceTile(tileAtlas.log.tileSprites, x, y + i, true);
+            PlaceTile(tileAtlas.log, x, y + i);
         }
 
         // generate leaves
-        PlaceTile(tileAtlas.leaf.tileSprites, x, y + treeHeight + 3, true);
+        PlaceTile(tileAtlas.leaf, x, y + treeHeight + 3);
 
-        PlaceTile(tileAtlas.leaf.tileSprites, x, y + treeHeight + 2, true);
-        PlaceTile(tileAtlas.leaf.tileSprites, x - 1, y + treeHeight + 2, true);
-        PlaceTile(tileAtlas.leaf.tileSprites, x + 1, y + treeHeight + 2, true);
+        PlaceTile(tileAtlas.leaf, x, y + treeHeight + 2);
+        PlaceTile(tileAtlas.leaf, x - 1, y + treeHeight + 2);
+        PlaceTile(tileAtlas.leaf, x + 1, y + treeHeight + 2);
 
-        PlaceTile(tileAtlas.leaf.tileSprites, x, y + treeHeight + 1, true);
-        PlaceTile(tileAtlas.leaf.tileSprites, x - 1, y + treeHeight + 1, true);
-        PlaceTile(tileAtlas.leaf.tileSprites, x + 1, y + treeHeight + 1, true);
+        PlaceTile(tileAtlas.leaf, x, y + treeHeight + 1);
+        PlaceTile(tileAtlas.leaf, x - 1, y + treeHeight + 1);
+        PlaceTile(tileAtlas.leaf, x + 1, y + treeHeight + 1);
 
-        PlaceTile(tileAtlas.leaf.tileSprites, x, y + treeHeight, true);
-        PlaceTile(tileAtlas.leaf.tileSprites, x - 1, y + treeHeight, true);
-        PlaceTile(tileAtlas.leaf.tileSprites, x + 1, y + treeHeight, true);
-        PlaceTile(tileAtlas.leaf.tileSprites, x - 2, y + treeHeight, true);
-        PlaceTile(tileAtlas.leaf.tileSprites, x + 2, y + treeHeight, true);
+        PlaceTile(tileAtlas.leaf, x, y + treeHeight);
+        PlaceTile(tileAtlas.leaf, x - 1, y + treeHeight);
+        PlaceTile(tileAtlas.leaf, x + 1, y + treeHeight);
+        PlaceTile(tileAtlas.leaf, x - 2, y + treeHeight);
+        PlaceTile(tileAtlas.leaf, x + 2, y + treeHeight);
     }
 
     public void RemoveTile(int x, int y)
@@ -215,14 +216,39 @@ public class TerrainGeneration : MonoBehaviour
         if(worldTiles.Contains(new Vector2Int(x, y)) && x >= 0 && x <= worldSize && y >= 0 && y <= worldSize)
         {
             Destroy(worldTileObjects[worldTiles.IndexOf(new Vector2(x, y))]);
+
             worldTileObjects.RemoveAt(worldTiles.IndexOf(new Vector2(x, y)));
+            worldTileClasses.RemoveAt(worldTiles.IndexOf(new Vector2(x, y)));
             worldTiles.RemoveAt(worldTiles.IndexOf(new Vector2(x, y)));
         }
     }
     
-    public void PlaceTile(Sprite[] tileSprites, int x, int y, bool backgroundElement)
+    public void CheckTile(TileClass tile, int x, int y, bool backgroundElement)
     {
-        if(!worldTiles.Contains(new Vector2Int(x, y)) && x >= 0 && x <= worldSize && y >= 0 && y <= worldSize)
+        if(x >= 0 && x <= worldSize && y >= 0 && y <= worldSize)
+        {
+            if(!worldTiles.Contains(new Vector2Int(x, y)))
+            {
+                // place the tile regardless
+                PlaceTile(tile, x, y);
+            }
+            else
+            {
+                if (worldTileClasses[worldTiles.IndexOf(new Vector2Int(x, y))].inBackground)
+                {
+                    //overrite existing tiles
+                    RemoveTile(x, y);
+                    PlaceTile(tile, x, y);
+                }
+            }
+        }
+    }
+
+    public void PlaceTile(TileClass tile, int x, int y)
+    {
+        bool backgroundElement = tile.inBackground;
+
+        if(x >= 0 && x <= worldSize && y >= 0 && y <= worldSize)
         {
             GameObject newTile = new GameObject();
 
@@ -231,9 +257,13 @@ public class TerrainGeneration : MonoBehaviour
 
             newTile.transform.parent = worldChunks[chunkCoord].transform;
 
-            int spriteIndex = Random.Range(0, tileSprites.Length);
+            int spriteIndex = Random.Range(0, tile.tileSprites.Length);
             SpriteRenderer renderer = newTile.AddComponent<SpriteRenderer>();
-            renderer.sortingOrder = -5;
+
+            if (tile.inBackground)
+                renderer.sortingOrder = -10;
+            else
+                renderer.sortingOrder = -5;
 
             if(!backgroundElement)
             {
@@ -242,13 +272,14 @@ public class TerrainGeneration : MonoBehaviour
                 newTile.tag = "Ground";
             }
 
-            renderer.sprite = tileSprites[spriteIndex];
+            renderer.sprite = tile.tileSprites[spriteIndex];
 
-            newTile.name = tileSprites[0].name;
+            newTile.name = tile.tileSprites[0].name;
             newTile.transform.position = new Vector2(x + 0.5f, y + 0.5f);
 
-            worldTiles.Add(newTile.transform.position - (Vector3.one * 0.5f));
+            worldTiles.Add(new Vector2(Mathf.RoundToInt(newTile.transform.position.x - 0.5f), Mathf.RoundToInt(newTile.transform.position.y - 0.5f)));
             worldTileObjects.Add(newTile);
+            worldTileClasses.Add(tile);
         }
     }
 

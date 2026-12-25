@@ -15,3 +15,4 @@ MonoBehaviour:
   tileName: Grass
   tileSprites:
   - {fileID: 21300000, guid: 84aaea4725016f04680cc6a167ed92e7, type: 3}
+  inBackground: 0

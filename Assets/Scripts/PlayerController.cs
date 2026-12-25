@@ -5,6 +5,7 @@ public class PlayerController : MonoBehaviour
 {
     public TileClass selectedTile;
 
+    public int playerReach;
     public Vector2Int mousePos;
     public float moveSpeed;
     public float jumpForce;
@@ -57,13 +58,13 @@ public class PlayerController : MonoBehaviour
         hit = Input.GetMouseButton(0);
         place = Input.GetMouseButton(1);
 
-        if(hit)
+        if(Vector2.Distance(transform.position, mousePos) <= playerReach &&
+            Vector2.Distance(transform.position, mousePos) > 1.15f)
         {
-            terrainGeneration.RemoveTile(mousePos.x, mousePos.y);
-        }
-        else if(place)
-        {
-            terrainGeneration.PlaceTile(selectedTile.tileSprites, mousePos.x, mousePos.y, false);
+            if(hit)
+                terrainGeneration.RemoveTile(mousePos.x, mousePos.y);
+            else if(place)
+                terrainGeneration.CheckTile(selectedTile, mousePos.x, mousePos.y, false);
         }
 
         if (vertical > 0.1f || jump > 0.1f)

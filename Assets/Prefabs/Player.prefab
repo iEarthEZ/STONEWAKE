@@ -107,6 +107,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   selectedTile: {fileID: 11400000, guid: 5856be11bd157be4185873cac2fae0ab, type: 2}
+  playerReach: 5
   mousePos: {x: 0, y: 0}
   moveSpeed: 5
   jumpForce: 8

@@ -17,4 +17,4 @@ MonoBehaviour:
   - {fileID: 21300000, guid: 811620d87db161b4699267ff95ed30da, type: 3}
   - {fileID: 21300000, guid: dbf1238b4119550438de1a32500d29a6, type: 3}
   - {fileID: 21300000, guid: f200ba1d6a597ea4cb512216a856e51e, type: 3}
-  isSolid: 0
+  inBackground: 1
