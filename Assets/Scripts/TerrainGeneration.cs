@@ -41,6 +41,7 @@ public class TerrainGeneration : MonoBehaviour
     private List<GameObject> worldTileObjects = new List<GameObject>();
     private List<Vector2> worldTiles = new List<Vector2>();
     private List<TileClass> worldTileClasses = new List<TileClass>();
+    private List<bool> worldTileNaturallyPlaced = new List<bool>();
 
     private void Start()
     {
@@ -193,7 +194,7 @@ public class TerrainGeneration : MonoBehaviour
     void GenerateTree(int x, int y)
     {
         // generate log
-        int treeHeight = Random.Range(minTreeHeight, maxTreeHeight);
+        int treeHeight = Random.Range(minTreeHeight, maxTreeHeight + 1);
         for (int i = 0; i < treeHeight; i++)
         {
             PlaceTile(tileAtlas.log, x, y + i, true);
@@ -219,32 +220,82 @@ public class TerrainGeneration : MonoBehaviour
 
     public void RemoveTile(int x, int y)
     {
-        TileClass tile = worldTileClasses[worldTiles.IndexOf(new Vector2(x, y))];
-        if (worldTiles.Contains(new Vector2Int(x, y)) && x >= 0 && x <= worldSize && y >= 0 && y <= worldSize)
+        if (x < 0 || x >= worldSize || y < 0 || y >= worldSize)
+            return;
+        
+        int tileIndex = worldTiles.IndexOf(new Vector2(x, y));
+
+        if (tileIndex == -1)
+            return;
+        
+        TileClass tile = worldTileClasses[tileIndex];
+
+        bool wasNaturallyPlaced = worldTileNaturallyPlaced[tileIndex];
+
+        Sprite tileSprite = worldTileObjects[tileIndex].GetComponent<SpriteRenderer>().sprite;
+
+        if (tile.wallVarient != null && wasNaturallyPlaced)
         {
-            if (tile.wallVarient != null)
-            {
-                if (tile.naturallyPlaced)
-                    PlaceTile(tile.wallVarient, x, y, true);
-            }
-
-            Destroy(worldTileObjects[worldTiles.IndexOf(new Vector2(x, y))]);
-
-            if (tile.tileDrop)
-            {
-                GameObject newTileDrop = Instantiate(tileDrop, new Vector2(x + 0.5f, y), Quaternion.identity);
-                newTileDrop.GetComponent<SpriteRenderer>().sprite = tile.tileSprites[0];
-            }
-
-            worldTileObjects.RemoveAt(worldTiles.IndexOf(new Vector2(x, y)));
-            worldTileClasses.RemoveAt(worldTiles.IndexOf(new Vector2(x, y)));
-            worldTiles.RemoveAt(worldTiles.IndexOf(new Vector2(x, y)));
+            PlaceTile(tile.wallVarient, x,  y, true);
         }
+
+        Destroy(worldTileObjects[tileIndex]);
+
+        if (tile.tileDrop)
+        {
+            GameObject newTileDrop = Instantiate(tileDrop, new Vector2(x + 0.5f, y), Quaternion.identity);
+
+            SpriteRenderer dropRenderer = newTileDrop.GetComponent<SpriteRenderer>();
+
+            if (dropRenderer != null)
+                dropRenderer.sprite = tileSprite;
+        }
+
+        worldTileObjects.RemoveAt(tileIndex);
+        worldTileClasses.RemoveAt(tileIndex);
+        worldTileNaturallyPlaced.RemoveAt(tileIndex);
+        worldTiles.RemoveAt(tileIndex);
     }
     
+    void RemoveTileDirectly(int x, int y, bool createDrop)
+    {
+        int tileIndex = worldTiles.IndexOf(new Vector2(x, y));
+
+        if (tileIndex == -1)
+            return;
+        
+        TileClass tile = worldTileClasses[tileIndex];
+
+        bool wasNaturallyPlaced = worldTileNaturallyPlaced[tileIndex];
+
+        Sprite tileSprite = worldTileObjects[tileIndex].GetComponent<SpriteRenderer>().sprite;
+
+        if (tile.wallVarient != null && wasNaturallyPlaced)
+        {
+            PlaceTile(tile.wallVarient, x,  y, true);
+        }
+
+        Destroy(worldTileObjects[tileIndex]);
+
+        if (createDrop && tile.tileDrop && tileDrop != null && tileSprite != null)
+        {
+            GameObject newTileDrop = Instantiate(tileDrop, new Vector2(x + 0.5f, y), Quaternion.identity);
+
+            SpriteRenderer dropRenderer = newTileDrop.GetComponent<SpriteRenderer>();
+
+            if (dropRenderer != null)
+                dropRenderer.sprite = tileSprite;
+        }
+
+        worldTileObjects.RemoveAt(tileIndex);
+        worldTileClasses.RemoveAt(tileIndex);
+        worldTileNaturallyPlaced.RemoveAt(tileIndex);
+        worldTiles.RemoveAt(tileIndex);
+    }
+
     public void CheckTile(TileClass tile, int x, int y, bool isNaturallyPlaced)
     {
-        if(x >= 0 && x <= worldSize && y >= 0 && y <= worldSize)
+        if(x >= 0 && x < worldSize && y >= 0 && y < worldSize)
         {
             if(!worldTiles.Contains(new Vector2Int(x, y)))
             {
@@ -297,11 +348,10 @@ public class TerrainGeneration : MonoBehaviour
             newTile.name = tile.tileSprites[0].name;
             newTile.transform.position = new Vector2(x + 0.5f, y + 0.5f);
 
-            tile.naturallyPlaced = isNaturallyPlaced;
-            
             worldTiles.Add(new Vector2(Mathf.RoundToInt(newTile.transform.position.x - 0.5f), Mathf.RoundToInt(newTile.transform.position.y - 0.5f)));
             worldTileObjects.Add(newTile);
             worldTileClasses.Add(tile);
+            worldTileNaturallyPlaced.Add(isNaturallyPlaced);
         }
     }
 }

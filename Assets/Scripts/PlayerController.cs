@@ -66,21 +66,24 @@ public class PlayerController : MonoBehaviour
 
     private void Update()
     {
-        if(Vector2.Distance(transform.position, mousePos) <= playerReach)
-        {
-            if(hit)
-                terrainGeneration.RemoveTile(mousePos.x, mousePos.y);
-            else if(place)
-                terrainGeneration.CheckTile(selectedTile, mousePos.x, mousePos.y, false);
-        }
-
-        hit = Input.GetMouseButtonDown(0);
-        place = Input.GetMouseButton(1);
-
-        // set mouse position
+        // Update mouse position
         mousePos.x = Mathf.RoundToInt(Camera.main.ScreenToWorldPoint(Input.mousePosition).x - 0.5f);
         mousePos.y = Mathf.RoundToInt(Camera.main.ScreenToWorldPoint(Input.mousePosition).y - 0.5f);
 
+        // Get mouse input
+        hit = Input.GetMouseButtonDown(0);
+        place = Input.GetMouseButton(1);
+
+        // Check player reach
+        if (Vector2.Distance(transform.position, mousePos) <= playerReach)
+        {
+            if (hit)
+                terrainGeneration.RemoveTile(mousePos.x, mousePos.y);
+            else if (place)
+                terrainGeneration.CheckTile(selectedTile, mousePos.x, mousePos.y, false);
+        }
+
+        // Update animations
         anim.SetFloat("horizontal", horizontal);
         anim.SetBool("hit", hit || place);
     }
