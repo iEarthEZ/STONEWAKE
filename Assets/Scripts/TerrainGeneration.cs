@@ -4,6 +4,9 @@ using UnityEngine;
 
 public class TerrainGeneration : MonoBehaviour
 {
+    public PlayerController player;
+    public CameraController cam;
+
     [Header("Tile Atlas")]
     public TileAtlas tileAtlas;
 
@@ -71,6 +74,10 @@ public class TerrainGeneration : MonoBehaviour
 
         CreateChunks();
         GenerateTerrain();
+
+        cam.Spawn(new Vector3(player.spawnPos.x, player.spawnPos.y, cam.transform.position.z));
+        cam.worldSize = worldSize;
+        player.Spawn();
     }
 
     public void CreateChunks()
@@ -91,7 +98,11 @@ public class TerrainGeneration : MonoBehaviour
         for (int x = 0; x < worldSize; x++)
         {
             float height = Mathf.PerlinNoise((x + seed) * terrainFreq, seed * terrainFreq) * heightMultiplier + heightAddition;
-            
+            if (x == worldSize / 2)
+            {
+                player.spawnPos = new Vector2(x, height + 1);
+            }
+
             for (int y = 0; y < height; y++)
             {
                 Sprite[] tileSprites;
@@ -204,41 +215,35 @@ public class TerrainGeneration : MonoBehaviour
     }
 
     
-    public void PlaceTile(Sprite[] tileSprites, float x, float y, bool backgroundElement)
+    public void PlaceTile(Sprite[] tileSprites, int x, int y, bool backgroundElement)
     {
-        if (x < 0 || x >= worldSize || y < 0 || y >= worldSize)
+        if(!worldTiles.Contains(new Vector2Int(x, y)) && x >= 0 && x <= worldSize && y >= 0 && y <= worldSize)
         {
-            return;
+            GameObject newTile = new GameObject();
+
+            int chunkCoord = Mathf.RoundToInt(Mathf.Round(x / chunkSize) * chunkSize);
+            chunkCoord /= chunkSize;
+
+            newTile.transform.parent = worldChunks[chunkCoord].transform;
+
+            int spriteIndex = Random.Range(0, tileSprites.Length);
+            SpriteRenderer renderer = newTile.AddComponent<SpriteRenderer>();
+            renderer.sortingOrder = -5;
+
+            if(!backgroundElement)
+            {
+                newTile.AddComponent<BoxCollider2D>();
+                newTile.GetComponent<BoxCollider2D>().size = Vector2.one;
+                newTile.tag = "Ground";
+            }
+
+            renderer.sprite = tileSprites[spriteIndex];
+
+            newTile.name = tileSprites[0].name;
+            newTile.transform.position = new Vector2(x + 0.5f, y + 0.5f);
+
+            worldTiles.Add(newTile.transform.position - (Vector3.one * 0.5f));
         }
-
-        int chunkCoord = Mathf.FloorToInt(x / chunkSize);
-
-        if (chunkCoord < 0 || chunkCoord >= worldChunks.Length)
-        {
-            return;
-        }
-
-        GameObject newTile = new GameObject();
-
-        newTile.transform.parent = worldChunks[chunkCoord].transform;
-
-        int spriteIndex = Random.Range(0, tileSprites.Length);
-        SpriteRenderer renderer = newTile.AddComponent<SpriteRenderer>();
-        renderer.sortingOrder = -5;
-
-        if(!backgroundElement)
-        {
-            newTile.AddComponent<BoxCollider2D>();
-            newTile.GetComponent<BoxCollider2D>().size = Vector2.one;
-            newTile.tag = "Ground";
-        }
-
-        renderer.sprite = tileSprites[spriteIndex];
-
-        newTile.name = tileSprites[0].name;
-        newTile.transform.position = new Vector2(x + 0.5f, y + 0.5f);
-
-        worldTiles.Add(newTile.transform.position - (Vector3.one * 0.5f));
     }
 
 }

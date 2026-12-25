@@ -11,9 +11,12 @@ public class PlayerController : MonoBehaviour
     private Animator anim;
     private float horizontal;
 
+    public Vector2 spawnPos;
 
-    private void Start()
+    public void Spawn()
     {
+        GetComponent<Transform>().position = spawnPos;
+
         rb = GetComponent<Rigidbody2D>();
         anim = GetComponent<Animator>();
     }
