@@ -482,12 +482,14 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   player: {fileID: 533455530}
+  tileDrop: {fileID: 3353947987934549426, guid: e3d55013a8a406f4683c3e49343237be,
+    type: 3}
   tileAtlas: {fileID: 11400000, guid: ab83fc61fc14bb045886967253301018, type: 2}
   tallGrassChance: 2
   treeChance: 10
   minTreeHeight: 4
   maxTreeHeight: 7
-  chunkSize: 20
+  chunkSize: 16
   worldSize: 200
   generateCaves: 1
   dirtLayerHeight: 5

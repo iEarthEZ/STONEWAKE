@@ -58,13 +58,12 @@ public class PlayerController : MonoBehaviour
         hit = Input.GetMouseButton(0);
         place = Input.GetMouseButton(1);
 
-        if(Vector2.Distance(transform.position, mousePos) <= playerReach &&
-            Vector2.Distance(transform.position, mousePos) > 1.15f)
+        if(Vector2.Distance(transform.position, mousePos) <= playerReach)
         {
             if(hit)
                 terrainGeneration.RemoveTile(mousePos.x, mousePos.y);
             else if(place)
-                terrainGeneration.CheckTile(selectedTile, mousePos.x, mousePos.y, false);
+                terrainGeneration.CheckTile(selectedTile, mousePos.x, mousePos.y);
         }
 
         if (vertical > 0.1f || jump > 0.1f)

@@ -6,6 +6,8 @@ public class TerrainGeneration : MonoBehaviour
 {
     public PlayerController player;
 
+    public GameObject tileDrop;
+
     [Header("Tile Atlas")]
     public TileAtlas tileAtlas;
 
@@ -216,6 +218,12 @@ public class TerrainGeneration : MonoBehaviour
         if(worldTiles.Contains(new Vector2Int(x, y)) && x >= 0 && x <= worldSize && y >= 0 && y <= worldSize)
         {
             Destroy(worldTileObjects[worldTiles.IndexOf(new Vector2(x, y))]);
+            
+            if (worldTileClasses[worldTiles.IndexOf(new Vector2(x, y))].tileDrop)
+            {
+                GameObject newTileDrop = Instantiate(tileDrop, new Vector2(x + 0.5f, y), Quaternion.identity);
+                newTileDrop.GetComponent<SpriteRenderer>().sprite = worldTileClasses[worldTiles.IndexOf(new Vector2(x, y))].tileSprites[0];
+            }
 
             worldTileObjects.RemoveAt(worldTiles.IndexOf(new Vector2(x, y)));
             worldTileClasses.RemoveAt(worldTiles.IndexOf(new Vector2(x, y)));
@@ -223,7 +231,7 @@ public class TerrainGeneration : MonoBehaviour
         }
     }
     
-    public void CheckTile(TileClass tile, int x, int y, bool backgroundElement)
+    public void CheckTile(TileClass tile, int x, int y)
     {
         if(x >= 0 && x <= worldSize && y >= 0 && y <= worldSize)
         {

@@ -16,3 +16,4 @@ MonoBehaviour:
   tileSprites:
   - {fileID: 21300000, guid: e8af0b3e9de2a4b4ba2a2ee6ac68aa70, type: 3}
   inBackground: 1
+  tileDrop: 0
