@@ -3,6 +3,8 @@ using UnityEngine;
 
 public class PlayerController : MonoBehaviour
 {
+    public TileClass selectedTile;
+
     public Vector2Int mousePos;
     public float moveSpeed;
     public float jumpForce;
@@ -12,6 +14,7 @@ public class PlayerController : MonoBehaviour
     private Animator anim;
     private float horizontal;
     public bool hit;
+    public bool place;
 
     public TerrainGeneration terrainGeneration;
 
@@ -52,9 +55,15 @@ public class PlayerController : MonoBehaviour
         Vector2 movement = new Vector2(horizontal * moveSpeed, rb.velocity.y);
 
         hit = Input.GetMouseButton(0);
+        place = Input.GetMouseButton(1);
+
         if(hit)
         {
             terrainGeneration.RemoveTile(mousePos.x, mousePos.y);
+        }
+        else if(place)
+        {
+            terrainGeneration.PlaceTile(selectedTile.tileSprites, mousePos.x, mousePos.y, false);
         }
 
         if (vertical > 0.1f || jump > 0.1f)
@@ -73,6 +82,6 @@ public class PlayerController : MonoBehaviour
         mousePos.y = Mathf.RoundToInt(Camera.main.ScreenToWorldPoint(Input.mousePosition).y - 0.5f);
 
         anim.SetFloat("horizontal", horizontal);
-        anim.SetBool("hit", hit);
+        anim.SetBool("hit", hit || place);
     }
 }
