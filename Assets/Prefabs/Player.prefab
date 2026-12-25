@@ -106,9 +106,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0fb66018785c66b4cbbc209871fc1be6, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  mousePos: {x: 0, y: 0}
   moveSpeed: 5
   jumpForce: 8
   onGround: 0
+  hit: 0
+  terrainGeneration: {fileID: 0}
   spawnPos: {x: 0, y: 0}
 --- !u!95 &1413837332
 Animator:
