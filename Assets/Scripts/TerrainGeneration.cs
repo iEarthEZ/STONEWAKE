@@ -227,6 +227,21 @@ public class TerrainGeneration : MonoBehaviour
 
         if (tileIndex == -1)
             return;
+
+        if (worldTileClasses[tileIndex] == tileAtlas.grass)
+        {
+            int aboveIndex = worldTiles.IndexOf(new Vector2(x, y + 1));
+
+            if (aboveIndex != -1 && worldTileClasses[aboveIndex] == tileAtlas.tallGrass)
+            {
+                RemoveTile(x, y + 1);
+
+                tileIndex = worldTiles.IndexOf(new Vector2(x, y));
+
+                if (tileIndex == -1)
+                    return;
+            }
+        }
         
         TileClass tile = worldTileClasses[tileIndex];
 
@@ -256,47 +271,14 @@ public class TerrainGeneration : MonoBehaviour
         worldTileNaturallyPlaced.RemoveAt(tileIndex);
         worldTiles.RemoveAt(tileIndex);
     }
-    
-    void RemoveTileDirectly(int x, int y, bool createDrop)
-    {
-        int tileIndex = worldTiles.IndexOf(new Vector2(x, y));
-
-        if (tileIndex == -1)
-            return;
-        
-        TileClass tile = worldTileClasses[tileIndex];
-
-        bool wasNaturallyPlaced = worldTileNaturallyPlaced[tileIndex];
-
-        Sprite tileSprite = worldTileObjects[tileIndex].GetComponent<SpriteRenderer>().sprite;
-
-        if (tile.wallVarient != null && wasNaturallyPlaced)
-        {
-            PlaceTile(tile.wallVarient, x,  y, true);
-        }
-
-        Destroy(worldTileObjects[tileIndex]);
-
-        if (createDrop && tile.tileDrop && tileDrop != null && tileSprite != null)
-        {
-            GameObject newTileDrop = Instantiate(tileDrop, new Vector2(x + 0.5f, y), Quaternion.identity);
-
-            SpriteRenderer dropRenderer = newTileDrop.GetComponent<SpriteRenderer>();
-
-            if (dropRenderer != null)
-                dropRenderer.sprite = tileSprite;
-        }
-
-        worldTileObjects.RemoveAt(tileIndex);
-        worldTileClasses.RemoveAt(tileIndex);
-        worldTileNaturallyPlaced.RemoveAt(tileIndex);
-        worldTiles.RemoveAt(tileIndex);
-    }
 
     public void CheckTile(TileClass tile, int x, int y, bool isNaturallyPlaced)
     {
         if(x >= 0 && x < worldSize && y >= 0 && y < worldSize)
         {
+            if (!isNaturallyPlaced && !tile.inBackground && IsPlayerOverlappingTile(x, y))
+                return;
+            
             if(!worldTiles.Contains(new Vector2Int(x, y)))
             {
                 // place the tile regardless
@@ -311,6 +293,31 @@ public class TerrainGeneration : MonoBehaviour
                 }
             }
         }
+    }
+
+    bool IsPlayerOverlappingTile(int x, int y)
+    {
+        if (player == null)
+            return false;
+        
+        // lets say our player has multiple colliders
+        Collider2D[] playerColliders = player.GetComponentsInChildren<Collider2D>();
+
+        foreach (Collider2D playerCollider in playerColliders)
+        {
+            if (playerCollider == null)
+                continue;
+            
+            Bounds bounds = playerCollider.bounds;
+
+            bool overlapsX = bounds.min.x < x + 1f && bounds.max.x > x;
+            bool overlapsY = bounds.min.y < y + 1f && bounds.max.y > y;
+
+            if (overlapsX && overlapsY)
+                return true;
+        }
+
+        return false;
     }
 
     public void PlaceTile(TileClass tile, int x, int y, bool isNaturallyPlaced)

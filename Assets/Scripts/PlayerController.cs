@@ -72,7 +72,7 @@ public class PlayerController : MonoBehaviour
 
         // Get mouse input
         hit = Input.GetMouseButtonDown(0);
-        place = Input.GetMouseButton(1);
+        place = Input.GetMouseButtonDown(1);
 
         // Check player reach
         if (Vector2.Distance(transform.position, mousePos) <= playerReach)
