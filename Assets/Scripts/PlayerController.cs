@@ -3,6 +3,7 @@ using UnityEngine;
 
 public class PlayerController : MonoBehaviour
 {
+    public Vector2Int mousePos;
     public float moveSpeed;
     public float jumpForce;
     public bool onGround;
@@ -10,7 +11,11 @@ public class PlayerController : MonoBehaviour
     private Rigidbody2D rb;
     private Animator anim;
     private float horizontal;
+    public bool hit;
 
+    public TerrainGeneration terrainGeneration;
+
+    [HideInInspector]
     public Vector2 spawnPos;
 
     public void Spawn()
@@ -45,6 +50,13 @@ public class PlayerController : MonoBehaviour
             transform.localScale = new Vector3(0.5f, 0.5f, 1);
 
         Vector2 movement = new Vector2(horizontal * moveSpeed, rb.velocity.y);
+
+        hit = Input.GetMouseButton(0);
+        if(hit)
+        {
+            terrainGeneration.RemoveTile(mousePos.x, mousePos.y);
+        }
+
         if (vertical > 0.1f || jump > 0.1f)
         {
             if (onGround)
@@ -56,6 +68,11 @@ public class PlayerController : MonoBehaviour
 
     private void Update()
     {
+        // set mouse position
+        mousePos.x = Mathf.RoundToInt(Camera.main.ScreenToWorldPoint(Input.mousePosition).x - 0.5f);
+        mousePos.y = Mathf.RoundToInt(Camera.main.ScreenToWorldPoint(Input.mousePosition).y - 0.5f);
+
         anim.SetFloat("horizontal", horizontal);
+        anim.SetBool("hit", hit);
     }
 }

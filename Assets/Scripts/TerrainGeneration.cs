@@ -36,6 +36,7 @@ public class TerrainGeneration : MonoBehaviour
     public OreClass[] ores;
 
     private GameObject[] worldChunks;
+    private List<GameObject> worldTileObjects = new List<GameObject>();
     private List<Vector2> worldTiles = new List<Vector2>();
 
     private void Start()
@@ -193,6 +194,13 @@ public class TerrainGeneration : MonoBehaviour
         PlaceTile(tileAtlas.leaf.tileSprites, x + 2, y + treeHeight, true);
     }
 
+    public void RemoveTile(int x, int y)
+    {
+        if(worldTiles.Contains(new Vector2Int(x, y)) && x >= 0 && x <= worldSize && y >= 0 && y <= worldSize)
+        {
+            Destroy(worldTileObjects[worldTiles.IndexOf(new Vector2(x, y))]);
+        }
+    }
     
     public void PlaceTile(Sprite[] tileSprites, int x, int y, bool backgroundElement)
     {
@@ -222,6 +230,7 @@ public class TerrainGeneration : MonoBehaviour
             newTile.transform.position = new Vector2(x + 0.5f, y + 0.5f);
 
             worldTiles.Add(newTile.transform.position - (Vector3.one * 0.5f));
+            worldTileObjects.Add(newTile);
         }
     }
 
