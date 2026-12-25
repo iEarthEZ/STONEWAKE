@@ -13,7 +13,9 @@ MonoBehaviour:
   m_Name: Dirt
   m_EditorClassIdentifier: 
   tileName: Dirt
+  wallVarient: {fileID: 11400000, guid: 47c76e6809830b0438005234a586dd2f, type: 2}
   tileSprites:
   - {fileID: 21300000, guid: d7d5aab5b22b1a140baccb5f2bfa93eb, type: 3}
   - {fileID: 21300000, guid: 77b4b134862b0124daad3531db4cdfcc, type: 3}
   inBackground: 0
+  tileDrop: 1

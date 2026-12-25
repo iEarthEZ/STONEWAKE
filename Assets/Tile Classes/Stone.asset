@@ -13,7 +13,9 @@ MonoBehaviour:
   m_Name: Stone
   m_EditorClassIdentifier: 
   tileName: Stone
+  wallVarient: {fileID: 11400000, guid: 117259c7084779648aa64a0faa40d56c, type: 2}
   tileSprites:
   - {fileID: 21300000, guid: 990c1296a11f0284a9cee7fc8bd97cce, type: 3}
   - {fileID: 21300000, guid: 903e93ea89a25074da605811a044853f, type: 3}
   inBackground: 0
+  tileDrop: 1

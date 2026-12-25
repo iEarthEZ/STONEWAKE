@@ -55,17 +55,6 @@ public class PlayerController : MonoBehaviour
 
         Vector2 movement = new Vector2(horizontal * moveSpeed, rb.velocity.y);
 
-        hit = Input.GetMouseButton(0);
-        place = Input.GetMouseButton(1);
-
-        if(Vector2.Distance(transform.position, mousePos) <= playerReach)
-        {
-            if(hit)
-                terrainGeneration.RemoveTile(mousePos.x, mousePos.y);
-            else if(place)
-                terrainGeneration.CheckTile(selectedTile, mousePos.x, mousePos.y);
-        }
-
         if (vertical > 0.1f || jump > 0.1f)
         {
             if (onGround)
@@ -77,6 +66,17 @@ public class PlayerController : MonoBehaviour
 
     private void Update()
     {
+        if(Vector2.Distance(transform.position, mousePos) <= playerReach)
+        {
+            if(hit)
+                terrainGeneration.RemoveTile(mousePos.x, mousePos.y);
+            else if(place)
+                terrainGeneration.CheckTile(selectedTile, mousePos.x, mousePos.y, false);
+        }
+
+        hit = Input.GetMouseButtonDown(0);
+        place = Input.GetMouseButton(1);
+
         // set mouse position
         mousePos.x = Mathf.RoundToInt(Camera.main.ScreenToWorldPoint(Input.mousePosition).x - 0.5f);
         mousePos.y = Mathf.RoundToInt(Camera.main.ScreenToWorldPoint(Input.mousePosition).y - 0.5f);

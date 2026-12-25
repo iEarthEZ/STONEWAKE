@@ -16,6 +16,7 @@ MonoBehaviour:
   grass: {fileID: 11400000, guid: 62bf239ae1ae0d14a96ec83d4906fd3f, type: 2}
   dirt: {fileID: 11400000, guid: 5856be11bd157be4185873cac2fae0ab, type: 2}
   stone: {fileID: 11400000, guid: 659d3b8de1407c64bb4321131b82d3ae, type: 2}
+  stone_wall: {fileID: 11400000, guid: 117259c7084779648aa64a0faa40d56c, type: 2}
   log: {fileID: 11400000, guid: a5f1f782346b3314bb02bcd05208a3d8, type: 2}
   leaf: {fileID: 11400000, guid: aea90432f4f92d04eaf52c5e6b3c3071, type: 2}
   coal: {fileID: 11400000, guid: 99322e38f27a4d743a705aeadc27bbc7, type: 2}

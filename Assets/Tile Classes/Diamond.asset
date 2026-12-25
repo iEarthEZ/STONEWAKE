@@ -13,7 +13,9 @@ MonoBehaviour:
   m_Name: Diamond
   m_EditorClassIdentifier: 
   tileName: Diamond
+  wallVarient: {fileID: 11400000, guid: 117259c7084779648aa64a0faa40d56c, type: 2}
   tileSprites:
   - {fileID: 21300000, guid: bb522e6f0cecc7b4ca5d54cc10301157, type: 3}
   - {fileID: 21300000, guid: c2ae6d21680aa2b4f9bb3e4992983f32, type: 3}
   inBackground: 0
+  tileDrop: 1
