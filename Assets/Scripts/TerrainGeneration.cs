@@ -6,7 +6,6 @@ public class TerrainGeneration : MonoBehaviour
     [Header("Lighting")]
     public Texture2D worldTilesMap;
     public Material lightShader;
-    public float lightThreshold;
     public float lightRadius = 7f;
     List<Vector2Int> unlitBlocks = new List<Vector2Int>();
 
@@ -52,6 +51,7 @@ public class TerrainGeneration : MonoBehaviour
     private void Start()
     {
         worldTilesMap = new Texture2D(worldSize, worldSize);
+        worldTilesMap.filterMode = FilterMode.Bilinear;
         lightShader.SetTexture("_ShadowTex", worldTilesMap);
 
         for (int x = 0; x < worldSize; x++)
@@ -124,9 +124,34 @@ public class TerrainGeneration : MonoBehaviour
         }
     }
 
+    bool IsPlayerOverlappingTile(int x, int y)
+    {
+        if (player == null)
+            return false;
+        
+        // lets say our player has multiple colliders
+        Collider2D[] playerColliders = player.GetComponentsInChildren<Collider2D>();
+
+        foreach (Collider2D playerCollider in playerColliders)
+        {
+            if (playerCollider == null)
+                continue;
+            
+            Bounds bounds = playerCollider.bounds;
+
+            bool overlapsX = bounds.min.x < x + 1f && bounds.max.x > x;
+            bool overlapsY = bounds.min.y < y + 1f && bounds.max.y > y;
+
+            if (overlapsX && overlapsY)
+                return true;
+        }
+
+        return false;
+    }
+
     public void GenerateTerrain()
     {
-        for (int x = 0; x < worldSize; x++)
+        for (int x = 0; x < worldSize - 1; x++)
         {
             float height = Mathf.PerlinNoise((x + seed) * terrainFreq, seed * terrainFreq) * heightMultiplier + heightAddition;
             if (x == worldSize / 2)
@@ -253,8 +278,32 @@ public class TerrainGeneration : MonoBehaviour
     {
         if (x < 0 || x >= worldSize || y < 0 || y >= worldSize)
             return;
-        
-        int tileIndex = worldTiles.IndexOf(new Vector2(x, y));
+
+        int tileIndex = -1;
+
+        for (int i = worldTiles.Count - 1; i >= 0; i--)
+        {
+            if (worldTiles[i] == new Vector2(x, y) &&
+                !worldTileClasses[i].inBackground)
+            {
+                tileIndex = i;
+                break;
+            }
+        }
+
+        // If no foreground tile exists, find background tile
+        if (tileIndex == -1)
+        {
+            for (int i = worldTiles.Count - 1; i >= 0; i--)
+            {
+                if (worldTiles[i] == new Vector2(x, y) &&
+                    worldTileClasses[i].inBackground)
+                {
+                    tileIndex = i;
+                    break;
+                }
+            }
+        }
 
         if (tileIndex == -1)
             return;
@@ -319,43 +368,24 @@ public class TerrainGeneration : MonoBehaviour
                 RemoveLightSource(x, y);
                 // place the tile regardless
                 PlaceTile(tile, x, y, isNaturallyPlaced);
+                if (!tile.inBackground || tile.name.ToUpper().Contains("WALL"))
+                    LightPlacedTile(x, y);
             }
             else
             {
                 if (worldTileClasses[worldTiles.IndexOf(new Vector2Int(x, y))].inBackground)
                 {
-                    //RemoveTile(x, y);
                     RemoveLightSource(x, y);
                     PlaceTile(tile, x, y, isNaturallyPlaced);
+
+                    if (!tile.inBackground || tile.name.ToUpper().Contains("WALL"))
+                        LightPlacedTile(x, y);
                 }
             }
         }
+        worldTilesMap.Apply();
     }
 
-    bool IsPlayerOverlappingTile(int x, int y)
-    {
-        if (player == null)
-            return false;
-        
-        // lets say our player has multiple colliders
-        Collider2D[] playerColliders = player.GetComponentsInChildren<Collider2D>();
-
-        foreach (Collider2D playerCollider in playerColliders)
-        {
-            if (playerCollider == null)
-                continue;
-            
-            Bounds bounds = playerCollider.bounds;
-
-            bool overlapsX = bounds.min.x < x + 1f && bounds.max.x > x;
-            bool overlapsY = bounds.min.y < y + 1f && bounds.max.y > y;
-
-            if (overlapsX && overlapsY)
-                return true;
-        }
-
-        return false;
-    }
 
     public void PlaceTile(TileClass tile, int x, int y, bool isNaturallyPlaced)
     {
@@ -417,6 +447,7 @@ public class TerrainGeneration : MonoBehaviour
                     if (nx != x || ny  != y)
                     {
                         float dist = Vector2.Distance(new Vector2(x, y), new Vector2(nx, ny));
+
                         float targetIntensity = Mathf.Pow(0.7f, dist) * intensity;
                         if (worldTilesMap.GetPixel(nx, ny) != null)
                         {
@@ -428,9 +459,39 @@ public class TerrainGeneration : MonoBehaviour
                     }
                 }
             }
-
-            worldTilesMap.Apply();
         }
+    }
+
+    void LightPlacedTile(int x, int y)
+    {
+        float strongestIntensity = 0f;
+
+        for (int nx = x - 1; nx <= x + 1; nx++)
+        {
+            for (int ny = y - 1; ny <= y + 1; ny++)
+            {
+                if (nx == x && ny == y)
+                    continue;
+
+                if (nx < 0 || nx >= worldSize || ny < 0 || ny >= worldSize)
+                    continue;
+
+                float neighborLight = worldTilesMap.GetPixel(nx, ny).r;
+
+                float distance = Vector2.Distance(
+                    new Vector2(x, y),
+                    new Vector2(nx, ny)
+                );
+
+                float intensity = neighborLight * Mathf.Pow(0.7f, distance);
+
+                if (intensity > strongestIntensity)
+                    strongestIntensity = intensity;
+            }
+        }
+
+        if (strongestIntensity > 0f)
+            LightBlock(x, y, strongestIntensity, 0);
     }
 
     void RemoveLightSource(int x, int y)
