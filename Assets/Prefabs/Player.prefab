@@ -14,6 +14,7 @@ GameObject:
   - component: {fileID: 5443360977732626709}
   - component: {fileID: 5443360977732626710}
   - component: {fileID: 1413837332}
+  - component: {fileID: 7961607888378651735}
   m_Layer: 0
   m_Name: Player
   m_TagString: Player
@@ -106,6 +107,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0fb66018785c66b4cbbc209871fc1be6, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  inventory: {fileID: 0}
+  inventoryShowing: 0
   selectedTile: {fileID: 11400000, guid: 5856be11bd157be4185873cac2fae0ab, type: 2}
   playerReach: 5
   mousePos: {x: 0, y: 0}
@@ -135,6 +138,23 @@ Animator:
   m_HasTransformHierarchy: 1
   m_AllowConstantClipSamplingOptimization: 1
   m_KeepAnimatorControllerStateOnDisable: 0
+--- !u!114 &7961607888378651735
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5443360977732626705}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7f6a321f38d82c74f8551990ed7cd7ed, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  inventoryUI: {fileID: 0}
+  inventorySlotPrefab: {fileID: 918411924980251928, guid: 150cfa30d10531c4d91b4bc98a28eb0d,
+    type: 3}
+  inventoryWidth: 9
+  inventoryHeight: 4
 --- !u!1 &5443360977936331264
 GameObject:
   m_ObjectHideFlags: 0

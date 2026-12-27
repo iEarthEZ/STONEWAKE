@@ -3,6 +3,9 @@ using UnityEngine;
 
 public class PlayerController : MonoBehaviour
 {
+    public Inventory inventory;
+    public bool inventoryShowing = false;
+
     public TileClass selectedTile;
 
     public int playerReach;
@@ -22,12 +25,17 @@ public class PlayerController : MonoBehaviour
     [HideInInspector]
     public Vector2 spawnPos;
 
+    void Start()
+    {
+        rb = GetComponent<Rigidbody2D>();
+        anim = GetComponent<Animator>();
+
+        inventory = GetComponent<Inventory>();
+    }
+
     public void Spawn()
     {
         GetComponent<Transform>().position = spawnPos;
-
-        rb = GetComponent<Rigidbody2D>();
-        anim = GetComponent<Animator>();
     }
 
     private void OnTriggerStay2D(Collider2D  col)
@@ -74,6 +82,11 @@ public class PlayerController : MonoBehaviour
         hit = Input.GetMouseButtonDown(0);
         place = Input.GetMouseButtonDown(1);
 
+        if (Input.GetKeyDown(KeyCode.E))
+        {
+            inventoryShowing = !inventoryShowing;
+        }
+
         // Check player reach
         if (Vector2.Distance(transform.position, mousePos) <= playerReach)
         {
@@ -82,6 +95,8 @@ public class PlayerController : MonoBehaviour
             else if (place)
                 terrainGeneration.CheckTile(selectedTile, mousePos.x, mousePos.y, false);
         }
+
+        inventory.inventoryUI.SetActive(inventoryShowing);
 
         // Update animations
         anim.SetFloat("horizontal", horizontal);
