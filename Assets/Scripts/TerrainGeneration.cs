@@ -54,7 +54,7 @@ public class TerrainGeneration : MonoBehaviour
         // initialize light
         worldTilesMap = new Texture2D(worldSize, worldSize);
         worldTilesMap.filterMode = FilterMode.Point;
-        lightShader.SetTexture("_ShadowTexture", worldTilesMap);
+        lightShader.SetTexture("_ShadowTex", worldTilesMap);
 
         for (int x = 0; x < worldSize; x++)
         {
@@ -383,7 +383,7 @@ public class TerrainGeneration : MonoBehaviour
 
             if (tile.name.ToUpper().Contains("WALL"))
             {
-                renderer.color = new Color(0.5f, 0.5f, 0.5f);
+                renderer.color = new Color(0.6f, 0.6f, 0.6f);
                 worldTilesMap.SetPixel(x, y, Color.black);
             }
             else if  (!tile.inBackground)
