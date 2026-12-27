@@ -107,7 +107,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0fb66018785c66b4cbbc209871fc1be6, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  inventory: {fileID: 0}
+  inventory: {fileID: 7961607888378651735}
   inventoryShowing: 0
   selectedTile: {fileID: 11400000, guid: 5856be11bd157be4185873cac2fae0ab, type: 2}
   playerReach: 5
@@ -150,6 +150,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7f6a321f38d82c74f8551990ed7cd7ed, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  tool: {fileID: 11400000, guid: 429980abd6c3a4643945d06c4bc3e73c, type: 2}
+  offset: {x: -500, y: -200}
+  multiplier: {x: 125, y: 125}
   inventoryUI: {fileID: 0}
   inventorySlotPrefab: {fileID: 918411924980251928, guid: 150cfa30d10531c4d91b4bc98a28eb0d,
     type: 3}

@@ -10,4 +10,5 @@ public class TileClass : ScriptableObject
     public bool inBackground = false;
     public bool tileDrop = true;
     public bool naturallyPlaced = true;
+    public bool isStackable;
 }
