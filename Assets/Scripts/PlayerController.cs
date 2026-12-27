@@ -44,7 +44,6 @@ public class PlayerController : MonoBehaviour
 
     private void FixedUpdate()
     {
-        horizontal = Input.GetAxisRaw("Horizontal");
         float jump = Input.GetAxisRaw("Jump");
         float vertical = Input.GetAxisRaw("Vertical");
 
@@ -66,6 +65,7 @@ public class PlayerController : MonoBehaviour
 
     private void Update()
     {
+        horizontal = Input.GetAxisRaw("Horizontal");
         // Update mouse position
         mousePos.x = Mathf.RoundToInt(Camera.main.ScreenToWorldPoint(Input.mousePosition).x - 0.5f);
         mousePos.y = Mathf.RoundToInt(Camera.main.ScreenToWorldPoint(Input.mousePosition).y - 0.5f);

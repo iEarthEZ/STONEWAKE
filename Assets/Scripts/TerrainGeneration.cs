@@ -51,9 +51,7 @@ public class TerrainGeneration : MonoBehaviour
 
     private void Start()
     {
-        // initialize light
         worldTilesMap = new Texture2D(worldSize, worldSize);
-        worldTilesMap.filterMode = FilterMode.Point;
         lightShader.SetTexture("_ShadowTex", worldTilesMap);
 
         for (int x = 0; x < worldSize; x++)
@@ -363,7 +361,7 @@ public class TerrainGeneration : MonoBehaviour
     {
         bool backgroundElement = tile.inBackground;
 
-        if(x >= 0 && x <= worldSize && y >= 0 && y <= worldSize)
+        if(x >= 0 && x < worldSize && y >= 0 && y < worldSize)
         {
             GameObject newTile = new GameObject();
 
@@ -383,13 +381,11 @@ public class TerrainGeneration : MonoBehaviour
 
             if (tile.name.ToUpper().Contains("WALL"))
             {
-                renderer.color = new Color(0.6f, 0.6f, 0.6f);
+                renderer.color = new Color(0.5f, 0.5f, 0.5f);
                 worldTilesMap.SetPixel(x, y, Color.black);
             }
             else if  (!tile.inBackground)
-            {
                 worldTilesMap.SetPixel(x, y, Color.black);
-            }
 
             if(!backgroundElement)
             {
@@ -400,11 +396,11 @@ public class TerrainGeneration : MonoBehaviour
 
             newTile.name = tile.tileSprites[0].name;
             newTile.transform.position = new Vector2(x + 0.5f, y + 0.5f);
-
+            
+            worldTileNaturallyPlaced.Add(isNaturallyPlaced);
             worldTiles.Add(new Vector2(Mathf.RoundToInt(newTile.transform.position.x - 0.5f), Mathf.RoundToInt(newTile.transform.position.y - 0.5f)));
             worldTileObjects.Add(newTile);
             worldTileClasses.Add(tile);
-            worldTileNaturallyPlaced.Add(isNaturallyPlaced);
         }
     }
 
