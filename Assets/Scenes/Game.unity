@@ -634,6 +634,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 39840a2f115c5fa4396f031645c2c288, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  worldTilesMap: {fileID: 0}
+  lightShader: {fileID: 2100000, guid: 513e39f11b7d06640a71af436cc82eb1, type: 2}
+  lightThreshold: 0
+  lightRadius: 7
   player: {fileID: 533455530}
   tileDrop: {fileID: 3353947987934549426, guid: e3d55013a8a406f4683c3e49343237be,
     type: 3}

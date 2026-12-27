@@ -1,9 +1,15 @@
-﻿using System.Collections;
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using UnityEngine;
 
 public class TerrainGeneration : MonoBehaviour
 {
+    [Header("Lighting")]
+    public Texture2D worldTilesMap;
+    public Material lightShader;
+    public float lightThreshold;
+    public float lightRadius = 7f;
+    List<Vector2Int> unlitBlocks = new List<Vector2Int>();
+
     public PlayerController player;
 
     public GameObject tileDrop;
@@ -45,6 +51,21 @@ public class TerrainGeneration : MonoBehaviour
 
     private void Start()
     {
+        // initialize light
+        worldTilesMap = new Texture2D(worldSize, worldSize);
+        worldTilesMap.filterMode = FilterMode.Point;
+        lightShader.SetTexture("_ShadowTexture", worldTilesMap);
+
+        for (int x = 0; x < worldSize; x++)
+        {
+            for (int y = 0; y < worldSize; y++)
+            {
+                worldTilesMap.SetPixel(x, y, Color.white);
+            }
+        }
+        worldTilesMap.Apply();
+
+        // generate terrian stuff
         seed = Random.Range(-10000f, 10000f);
         
         caveNoiseTexture = new Texture2D(worldSize, worldSize);
@@ -62,6 +83,16 @@ public class TerrainGeneration : MonoBehaviour
 
         CreateChunks();
         GenerateTerrain();
+
+        for (int x = 0; x < worldSize; x++)
+        {
+            for (int y = 0; y < worldSize; y++)
+            {
+                if (worldTilesMap.GetPixel(x, y) == Color.white)
+                    LightBlock(x, y, 1f, 0);
+            }
+        }
+        worldTilesMap.Apply();
 
         player.Spawn();
     }
@@ -172,6 +203,8 @@ public class TerrainGeneration : MonoBehaviour
                 }
             }
         }
+
+        worldTilesMap.Apply();
     }
 
     public void GenerateNoiseTexture(float frequency, float limit, Texture2D noiseTexture)
@@ -255,6 +288,8 @@ public class TerrainGeneration : MonoBehaviour
         }
 
         Destroy(worldTileObjects[tileIndex]);
+        worldTilesMap.SetPixel(x, y, Color.white);
+        LightBlock(x, y, 1f, 0);
 
         if (tile.tileDrop)
         {
@@ -270,6 +305,8 @@ public class TerrainGeneration : MonoBehaviour
         worldTileClasses.RemoveAt(tileIndex);
         worldTileNaturallyPlaced.RemoveAt(tileIndex);
         worldTiles.RemoveAt(tileIndex);
+
+        worldTilesMap.Apply();
     }
 
     public void CheckTile(TileClass tile, int x, int y, bool isNaturallyPlaced)
@@ -281,6 +318,7 @@ public class TerrainGeneration : MonoBehaviour
             
             if(!worldTiles.Contains(new Vector2Int(x, y)))
             {
+                RemoveLightSource(x, y);
                 // place the tile regardless
                 PlaceTile(tile, x, y, isNaturallyPlaced);
             }
@@ -288,7 +326,8 @@ public class TerrainGeneration : MonoBehaviour
             {
                 if (worldTileClasses[worldTiles.IndexOf(new Vector2Int(x, y))].inBackground)
                 {
-                    RemoveTile(x, y);
+                    //RemoveTile(x, y);
+                    RemoveLightSource(x, y);
                     PlaceTile(tile, x, y, isNaturallyPlaced);
                 }
             }
@@ -343,7 +382,14 @@ public class TerrainGeneration : MonoBehaviour
                 renderer.sortingOrder = -5;
 
             if (tile.name.ToUpper().Contains("WALL"))
-                renderer.color = new Color(0.6f, 0.6f, 0.6f);
+            {
+                renderer.color = new Color(0.5f, 0.5f, 0.5f);
+                worldTilesMap.SetPixel(x, y, Color.black);
+            }
+            else if  (!tile.inBackground)
+            {
+                worldTilesMap.SetPixel(x, y, Color.black);
+            }
 
             if(!backgroundElement)
             {
@@ -360,5 +406,90 @@ public class TerrainGeneration : MonoBehaviour
             worldTileClasses.Add(tile);
             worldTileNaturallyPlaced.Add(isNaturallyPlaced);
         }
+    }
+
+    void LightBlock(int x, int y, float intensity, int iteration)
+    {
+        if (iteration < lightRadius)
+        {
+            worldTilesMap.SetPixel(x, y, Color.white * intensity);
+
+            for (int nx = x - 1; nx < x + 2; nx++)
+            {
+                for (int ny = y - 1; ny < y + 2; ny++)
+                {
+                    if (nx != x || ny  != y)
+                    {
+                        float dist = Vector2.Distance(new Vector2(x, y), new Vector2(nx, ny));
+                        float targetIntensity = Mathf.Pow(0.7f, dist) * intensity;
+                        if (worldTilesMap.GetPixel(nx, ny) != null)
+                        {
+                            if (worldTilesMap.GetPixel(nx, ny).r < targetIntensity)
+                            {
+                                LightBlock(nx, ny, targetIntensity, iteration + 1);
+                            }
+                        }
+                    }
+                }
+            }
+
+            worldTilesMap.Apply();
+        }
+    }
+
+    void RemoveLightSource(int x, int y)
+    {
+        unlitBlocks.Clear();
+        UnLightBlock(x, y, x, y);
+
+        List<Vector2Int> toRelight = new List<Vector2Int>();
+        foreach (Vector2Int block in unlitBlocks)
+        {
+            for (int nx = block.x - 1; nx < block.x + 2; nx++)
+            {
+                for (int ny = block.y - 1; ny < block.y + 2; ny++)
+                {
+                    if (worldTilesMap.GetPixel(nx, ny) != null)
+                    {
+                        if (worldTilesMap.GetPixel(nx, ny).r > worldTilesMap.GetPixel(block.x, block.y).r)
+                        {
+                            if (!toRelight.Contains(new Vector2Int(nx, ny)))
+                                toRelight.Add(new Vector2Int(nx, ny));
+                        }
+                    }
+                }
+            }
+        }
+
+        foreach (Vector2Int source in toRelight)
+        {
+            LightBlock(source.x, source.y, worldTilesMap.GetPixel(source.x, source.y).r, 0);
+        }
+    }
+
+    void UnLightBlock(int x, int y, int ix, int iy)
+    {
+        if (Mathf.Abs(x - ix) >= lightRadius || Mathf.Abs(y - iy) >= lightRadius || unlitBlocks.Contains(new Vector2Int(x, y)))
+            return;
+
+        for (int nx = x -1; nx < x + 2; nx++)
+        {
+            for (int ny = y -1; ny < y + 2; ny++)
+            {
+                if (nx != x || ny != y)
+                {
+                    if (worldTilesMap.GetPixel(nx, ny) != null)
+                    {
+                        if (worldTilesMap.GetPixel(nx, ny).r < worldTilesMap.GetPixel(x, y).r)
+                        {
+                            UnLightBlock(nx, ny, ix, iy);
+                        }
+                    }
+                }
+            }
+        }
+
+        worldTilesMap.SetPixel(x, y, Color.black);
+        unlitBlocks.Add(new Vector2Int(x, y));
     }
 }
