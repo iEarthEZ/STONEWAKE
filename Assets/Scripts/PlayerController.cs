@@ -3,10 +3,13 @@ using UnityEngine;
 
 public class PlayerController : MonoBehaviour
 {
+    public int selectedSlotIndex = 0;
+    public GameObject hotBarSelector;
+
     public Inventory inventory;
     public bool inventoryShowing = false;
 
-    public TileClass selectedTile;
+    public ItemClass selectedItem;
 
     public int playerReach;
     public Vector2Int mousePos;
@@ -82,6 +85,19 @@ public class PlayerController : MonoBehaviour
         hit = Input.GetMouseButtonDown(0);
         place = Input.GetMouseButtonDown(1);
 
+        if (Input.GetAxis("Mouse ScrollWheel") < 0)
+        {
+            if (selectedSlotIndex < inventory.inventoryWidth - 1)
+                selectedSlotIndex += 1;
+        }
+        else if (Input.GetAxis("Mouse ScrollWheel") > 0)
+        {
+            if (selectedSlotIndex > 0)
+                selectedSlotIndex -= 1;
+        }
+
+        hotBarSelector.transform.position = inventory.hotbarUiSlots[selectedSlotIndex].transform.position;
+
         if (Input.GetKeyDown(KeyCode.E))
         {
             inventoryShowing = !inventoryShowing;
@@ -90,10 +106,19 @@ public class PlayerController : MonoBehaviour
         // Check player reach
         if (Vector2.Distance(transform.position, mousePos) <= playerReach)
         {
+                if (place)
+                {
+                    if (selectedItem.itemType == ItemClass.ItemType.block)
+                    {       
+                        terrainGeneration.CheckTile(selectedItem.tile, mousePos.x, mousePos.y, false);
+                    }
+                }
+        }
+
+        if (Vector2.Distance(transform.position, mousePos) <= playerReach)
+        {
             if (hit)
                 terrainGeneration.RemoveTile(mousePos.x, mousePos.y);
-            else if (place)
-                terrainGeneration.CheckTile(selectedTile, mousePos.x, mousePos.y, false);
         }
 
         inventory.inventoryUI.SetActive(inventoryShowing);

@@ -93,7 +93,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   inventory: {fileID: 7961607888378651735}
   inventoryShowing: 0
-  selectedTile: {fileID: 11400000, guid: 5856be11bd157be4185873cac2fae0ab, type: 2}
   playerReach: 5
   mousePos: {x: 0, y: 0}
   moveSpeed: 5
@@ -136,13 +135,16 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   stackLimit: 64
   tool: {fileID: 11400000, guid: 429980abd6c3a4643945d06c4bc3e73c, type: 2}
-  offset: {x: -500, y: -200}
+  inventoryOffset: {x: -500, y: -220}
+  hotbarOffset: {x: 60, y: -60}
   multiplier: {x: 125, y: 125}
   inventoryUI: {fileID: 0}
+  hotbarUI: {fileID: 0}
   inventorySlotPrefab: {fileID: 918411924980251928, guid: 150cfa30d10531c4d91b4bc98a28eb0d,
     type: 3}
   inventoryWidth: 9
   inventoryHeight: 4
+  hotbarUiSlots: []
 --- !u!1 &5443360977936331264
 GameObject:
   m_ObjectHideFlags: 0
@@ -689,3 +691,4 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6f2d0ab4488a73447896b238b31923e1, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  onground: 0

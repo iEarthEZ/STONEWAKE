@@ -10,7 +10,7 @@ public class TileDropController : MonoBehaviour
         if(collision.CompareTag("Player"))
         {
             if (collision.GetComponent<Inventory>().Add(item))
-                Destroy(gameObject);
+                Destroy(this.gameObject);
         }
     }
 }

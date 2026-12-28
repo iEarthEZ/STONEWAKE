@@ -91,7 +91,7 @@ public class TerrainGeneration : MonoBehaviour
             }
         }
         worldTilesMap.Apply();
-
+        
         player.Spawn();
     }
 

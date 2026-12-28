@@ -7,22 +7,31 @@ public class Inventory : MonoBehaviour
 {
     public int stackLimit = 64;
     public ToolClass tool;
-    public Vector2 offset;
+
+    public Vector2 inventoryOffset;
+    public Vector2 hotbarOffset;
+
     public Vector2 multiplier;
 
     public GameObject inventoryUI;
+    public GameObject hotbarUI;
     public GameObject inventorySlotPrefab;
 
     public int inventoryWidth;
     public int inventoryHeight;
 
     public InventorySlot[,] inventorySlots;
+    public InventorySlot[] hotbarSlots;
+
     public GameObject[,] uiSlots;
+    public GameObject[] hotbarUiSlots; 
 
     void Start()
     {
         inventorySlots = new InventorySlot[inventoryWidth, inventoryHeight];
         uiSlots = new GameObject[inventoryWidth, inventoryHeight];
+        hotbarSlots = new InventorySlot[inventoryWidth];
+        hotbarUiSlots = new GameObject[inventoryWidth];
 
         SetupUI();
         UpdateInventoryUI();
@@ -31,20 +40,31 @@ public class Inventory : MonoBehaviour
 
     void SetupUI()
     {
+        // setup inventory
         for (int x = 0; x < inventoryWidth; x++)
         {
             for (int y = 0; y < inventoryHeight; y++)
             {
                 GameObject inventorySlot = Instantiate(inventorySlotPrefab, inventoryUI.transform.GetChild(0).transform);
-                inventorySlot.GetComponent<RectTransform>().localPosition = new Vector3((x * multiplier.x) + offset.x, (y * multiplier.y) + offset.y);
+                inventorySlot.GetComponent<RectTransform>().localPosition = new Vector3((x * multiplier.x) + inventoryOffset.x, (y * multiplier.y) + inventoryOffset.y);
                 uiSlots[x, y] = inventorySlot;
                 inventorySlots[x, y] = null;
             }
+        }
+
+        // setup hotbar
+        for (int x = 0; x < inventoryWidth; x++)
+        {
+            GameObject hotbarSlot = Instantiate(inventorySlotPrefab, hotbarUI.transform.GetChild(0).transform);
+            hotbarSlot.GetComponent<RectTransform>().localPosition = new Vector3((x * multiplier.x) + hotbarOffset.x, hotbarOffset.y);
+            hotbarUiSlots[x] = hotbarSlot;
+            hotbarSlots[x] = null;
         }
     }
 
     void UpdateInventoryUI()
     {
+        // update inventory
         for (int x = 0; x < inventoryWidth; x++)
         {
             for (int y = 0; y < inventoryHeight; y++)
@@ -65,6 +85,27 @@ public class Inventory : MonoBehaviour
                     uiSlots[x, y].transform.GetChild(1).GetComponent<TextMeshProUGUI>().text = inventorySlots[x, y].quantity.ToString();
                     uiSlots[x, y].transform.GetChild(1).GetComponent<TextMeshProUGUI>().enabled = true;
                 }
+            }
+        }
+
+        // update hotbar
+        for (int x = 0; x < inventoryWidth; x++)
+        {
+            if (inventorySlots[x, inventoryHeight - 1] == null)
+            {
+                hotbarUiSlots[x].transform.GetChild(0).GetComponent<Image>().sprite = null;
+                hotbarUiSlots[x].transform.GetChild(0).GetComponent<Image>().enabled = false;
+                
+                hotbarUiSlots[x].transform.GetChild(1).GetComponent<TextMeshProUGUI>().text = "0";
+                hotbarUiSlots[x].transform.GetChild(1).GetComponent<TextMeshProUGUI>().enabled = false;
+            }
+            else
+            {
+                hotbarUiSlots[x].transform.GetChild(0).GetComponent<Image>().enabled = true;
+                hotbarUiSlots[x].transform.GetChild(0).GetComponent<Image>().sprite = inventorySlots[x, inventoryHeight - 1].item.sprite;
+
+                hotbarUiSlots[x].transform.GetChild(1).GetComponent<TextMeshProUGUI>().text = inventorySlots[x, inventoryHeight - 1].quantity.ToString();
+                hotbarUiSlots[x].transform.GetChild(1).GetComponent<TextMeshProUGUI>().enabled = true;
             }
         }
     }

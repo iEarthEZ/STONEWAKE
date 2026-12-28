@@ -10,12 +10,7 @@ public class CameraController : MonoBehaviour
 
     [HideInInspector]
     public int worldSize;
-
-    public void Spawn(Vector3 pos)
-    {
-        GetComponent<Transform>().position = pos;
-    }
-
+    
     public void FixedUpdate()
     {
         Vector3 pos = GetComponent<Transform>().position;
