@@ -118,7 +118,10 @@ public class PlayerController : MonoBehaviour
                 if (selectedItem != null)
                 {
                     if (selectedItem.itemType == ItemClass.ItemType.block)
-                        terrainGeneration.CheckTile(selectedItem.tile, mousePos.x, mousePos.y, false);
+                    {
+                        if(terrainGeneration.CheckTile(selectedItem.tile, mousePos.x, mousePos.y, false))
+                            inventory.Remove(selectedItem);
+                    }
                 }
             }
         }

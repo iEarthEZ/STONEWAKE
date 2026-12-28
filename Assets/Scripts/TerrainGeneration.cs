@@ -354,12 +354,12 @@ public class TerrainGeneration : MonoBehaviour
         worldTilesMap.Apply();
     }
 
-    public void CheckTile(TileClass tile, int x, int y, bool isNaturallyPlaced)
+    public bool CheckTile(TileClass tile, int x, int y, bool isNaturallyPlaced)
     {
         if(x >= 0 && x < worldSize && y >= 0 && y < worldSize)
         {
             if (!isNaturallyPlaced && !tile.inBackground && IsPlayerOverlappingTile(x, y))
-                return;
+                return false;
             
             if(!worldTiles.Contains(new Vector2Int(x, y)))
             {
@@ -368,6 +368,8 @@ public class TerrainGeneration : MonoBehaviour
                 PlaceTile(tile, x, y, isNaturallyPlaced);
                 if (!tile.inBackground || tile.name.ToUpper().Contains("WALL"))
                     LightPlacedTile(x, y);
+
+                return true;
             }
             else
             {
@@ -378,10 +380,14 @@ public class TerrainGeneration : MonoBehaviour
 
                     if (!tile.inBackground || tile.name.ToUpper().Contains("WALL"))
                         LightPlacedTile(x, y);
+
+                    return true;
                 }
             }
         }
+
         worldTilesMap.Apply();
+        return false;
     }
 
 
