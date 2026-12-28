@@ -13,8 +13,11 @@ MonoBehaviour:
   m_Name: Stone_Wall
   m_EditorClassIdentifier: 
   tileName: Stone Wall
+  wallVarient: {fileID: 0}
   tileSprites:
   - {fileID: 21300000, guid: 990c1296a11f0284a9cee7fc8bd97cce, type: 3}
   - {fileID: 21300000, guid: 903e93ea89a25074da605811a044853f, type: 3}
   inBackground: 1
-  tileDrop: 1
+  tileDrop: {fileID: 11400000, guid: 659d3b8de1407c64bb4321131b82d3ae, type: 2}
+  naturallyPlaced: 1
+  isStackable: 1

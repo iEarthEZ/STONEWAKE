@@ -13,8 +13,11 @@ MonoBehaviour:
   m_Name: Dirt_Wall
   m_EditorClassIdentifier: 
   tileName: Dirt Wall
+  wallVarient: {fileID: 0}
   tileSprites:
   - {fileID: 21300000, guid: d7d5aab5b22b1a140baccb5f2bfa93eb, type: 3}
   - {fileID: 21300000, guid: 77b4b134862b0124daad3531db4cdfcc, type: 3}
   inBackground: 1
-  tileDrop: 1
+  tileDrop: {fileID: 11400000, guid: 5856be11bd157be4185873cac2fae0ab, type: 2}
+  naturallyPlaced: 1
+  isStackable: 1

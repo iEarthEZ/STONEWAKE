@@ -154,9 +154,10 @@ public class Inventory : MonoBehaviour
             {
                 if (inventorySlots[x, y] != null)
                 {
-                    if (inventorySlots[x, y].item.sprite == item.sprite)
+                    if (inventorySlots[x, y].item.itemName == item.itemName)
                     {
-                        return new Vector2Int(x, y);
+                        if (item.isStackable)
+                            return new Vector2Int(x, y);
                     }
                 }
             }

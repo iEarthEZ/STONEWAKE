@@ -8,7 +8,7 @@ public class TileClass : ScriptableObject
     public TileClass wallVarient;
     public Sprite[] tileSprites;
     public bool inBackground = false;
-    public bool tileDrop = true;
+    public TileClass tileDrop;
     public bool naturallyPlaced = true;
     public bool isStackable;
 }

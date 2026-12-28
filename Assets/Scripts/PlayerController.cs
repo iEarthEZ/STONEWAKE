@@ -85,6 +85,7 @@ public class PlayerController : MonoBehaviour
         hit = Input.GetMouseButtonDown(0);
         place = Input.GetMouseButtonDown(1);
 
+        // scrolls through hotbar ui
         if (Input.GetAxis("Mouse ScrollWheel") < 0)
         {
             if (selectedSlotIndex < inventory.inventoryWidth - 1)
@@ -95,8 +96,14 @@ public class PlayerController : MonoBehaviour
             if (selectedSlotIndex > 0)
                 selectedSlotIndex -= 1;
         }
-
+        
+        // set selected slot ui
         hotBarSelector.transform.position = inventory.hotbarUiSlots[selectedSlotIndex].transform.position;
+        // set selected item
+        if (inventory.inventorySlots[selectedSlotIndex, inventory.inventoryHeight - 1] != null)
+            selectedItem = inventory.inventorySlots[selectedSlotIndex, inventory.inventoryHeight - 1].item;
+        else
+            selectedItem = null;
 
         if (Input.GetKeyDown(KeyCode.E))
         {
@@ -106,13 +113,14 @@ public class PlayerController : MonoBehaviour
         // Check player reach
         if (Vector2.Distance(transform.position, mousePos) <= playerReach)
         {
-                if (place)
+            if (place)
+            {
+                if (selectedItem != null)
                 {
                     if (selectedItem.itemType == ItemClass.ItemType.block)
-                    {       
                         terrainGeneration.CheckTile(selectedItem.tile, mousePos.x, mousePos.y, false);
-                    }
                 }
+            }
         }
 
         if (Vector2.Distance(transform.position, mousePos) <= playerReach)

@@ -341,14 +341,9 @@ public class TerrainGeneration : MonoBehaviour
         if (tile.tileDrop)
         {
             GameObject newTileDrop = Instantiate(tileDrop, new Vector2(x + 0.5f, y), Quaternion.identity);
-
-            SpriteRenderer dropRenderer = newTileDrop.GetComponent<SpriteRenderer>();
-
-            ItemClass tileDropItem = new ItemClass(tile);
+            newTileDrop.GetComponent<SpriteRenderer>().sprite = tile.tileDrop.tileSprites[0];
+            ItemClass tileDropItem = new ItemClass(tile.tileDrop);
             newTileDrop.GetComponent<TileDropController>().item = tileDropItem;
-
-            if (dropRenderer != null)
-                dropRenderer.sprite = tileSprite;
         }
 
         worldTileObjects.RemoveAt(tileIndex);
