@@ -52,11 +52,17 @@ public class Inventory : MonoBehaviour
                 {
                     uiSlots[x, y].transform.GetChild(0).GetComponent<Image>().sprite = null;
                     uiSlots[x, y].transform.GetChild(0).GetComponent<Image>().enabled = false;
+                    
+                    uiSlots[x, y].transform.GetChild(1).GetComponent<TextMeshProUGUI>().text = "0";
+                    uiSlots[x, y].transform.GetChild(1).GetComponent<TextMeshProUGUI>().enabled = false;
                 }
                 else
                 {
                     uiSlots[x, y].transform.GetChild(0).GetComponent<Image>().enabled = true;
                     uiSlots[x, y].transform.GetChild(0).GetComponent<Image>().sprite = inventorySlots[x, y].item.sprite;
+
+                    uiSlots[x, y].transform.GetChild(1).GetComponent<TextMeshProUGUI>().text = inventorySlots[x, y].quantity.ToString();
+                    uiSlots[x, y].transform.GetChild(1).GetComponent<TextMeshProUGUI>().enabled = true;
                 }
             }
         }
