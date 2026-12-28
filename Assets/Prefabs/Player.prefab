@@ -91,8 +91,18 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0fb66018785c66b4cbbc209871fc1be6, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  selectedSlotIndex: 0
+  hotBarSelector: {fileID: 0}
   inventory: {fileID: 7961607888378651735}
   inventoryShowing: 0
+  selectedItem:
+    itemType: 0
+    toolType: 0
+    tile: {fileID: 0}
+    tool: {fileID: 0}
+    itemName: 
+    sprite: {fileID: 0}
+    isStackable: 0
   playerReach: 5
   mousePos: {x: 0, y: 0}
   moveSpeed: 5
@@ -135,6 +145,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   stackLimit: 64
   tool: {fileID: 11400000, guid: 429980abd6c3a4643945d06c4bc3e73c, type: 2}
+  tool1: {fileID: 11400000, guid: 7438e9ce5bbfcfa40b5799831338d278, type: 2}
   inventoryOffset: {x: -500, y: -220}
   hotbarOffset: {x: 60, y: -60}
   multiplier: {x: 125, y: 125}
