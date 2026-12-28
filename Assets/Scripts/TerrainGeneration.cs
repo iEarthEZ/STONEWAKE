@@ -344,6 +344,9 @@ public class TerrainGeneration : MonoBehaviour
 
             SpriteRenderer dropRenderer = newTileDrop.GetComponent<SpriteRenderer>();
 
+            ItemClass tileDropItem = new ItemClass(tile);
+            newTileDrop.GetComponent<TileDropController>().item = tileDropItem;
+
             if (dropRenderer != null)
                 dropRenderer.sprite = tileSprite;
         }

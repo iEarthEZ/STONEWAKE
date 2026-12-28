@@ -5,6 +5,7 @@ using TMPro;
 
 public class Inventory : MonoBehaviour
 {
+    public int stackLimit = 64;
     public ToolClass tool;
     public Vector2 offset;
     public Vector2 multiplier;
@@ -68,25 +69,58 @@ public class Inventory : MonoBehaviour
         }
     }
 
-    public void Add(ItemClass item)
+    public bool Add(ItemClass item)
     {
+        Vector2Int itemPos = Contains(item);
         bool added = false;
-        for (int y = inventoryHeight - 1; y >= 0; y--)
+
+        if (itemPos != Vector2Int.one * -1)
         {
-            if (added)
-                break;
-            for (int x = 0; x < inventoryWidth; x++)
+            if (inventorySlots[itemPos.x, itemPos.y].quantity < stackLimit)
             {
-                if (inventorySlots[x, y] == null)
-                {
-                    inventorySlots[x, y] = new InventorySlot { item = item, position = new Vector2Int(x, y), quantity = 1};
-                    added = true;
+                inventorySlots[itemPos.x, itemPos.y].quantity += 1;
+                added = true;
+            }
+        }
+
+        if (!added)
+        {
+            for (int y = inventoryHeight - 1; y >= 0; y--)
+            {
+                if (added)
                     break;
+                for (int x = 0; x < inventoryWidth; x++)
+                {
+                    if (inventorySlots[x, y] == null)
+                    {
+                        inventorySlots[x, y] = new InventorySlot { item = item, position = new Vector2Int(x, y), quantity = 1};
+                        added = true;
+                        break;
+                    }
                 }
             }
         }
 
         UpdateInventoryUI();
+        return added;
+    }
+
+    public Vector2Int Contains(ItemClass item)
+    {
+        for (int y = inventoryHeight - 1; y >= 0; y--)
+        {
+            for (int x = 0; x < inventoryWidth; x++)
+            {
+                if (inventorySlots[x, y] != null)
+                {
+                    if (inventorySlots[x, y].item.sprite == item.sprite)
+                    {
+                        return new Vector2Int(x, y);
+                    }
+                }
+            }
+        }
+        return Vector2Int.one * -1;
     }
 
     public void Remove(ItemClass item)

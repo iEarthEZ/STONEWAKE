@@ -7,7 +7,7 @@ public class ItemClass
     public enum ItemType
     {
         block,
-        item
+        tool
     };
 
     public enum ToolType
@@ -31,6 +31,7 @@ public class ItemClass
         name = _tile.name;
         sprite = _tile.tileSprites[0];
         isStackable = _tile.isStackable;
+        itemType = ItemType.block;
     }
 
     public ItemClass (ToolClass _tool)
@@ -38,5 +39,7 @@ public class ItemClass
         name = _tool.name;
         sprite = _tool.sprite;
         isStackable = false;
+        itemType = ItemType.tool;
+        toolType = _tool.toolType;
     }
 }
