@@ -21,6 +21,21 @@ public class Inventory : MonoBehaviour
     public GameObject hotbarUI;
     public GameObject inventorySlotPrefab;
 
+    [Header("Crafting")]
+    public Transform craftingGridParent;
+    public Transform craftingOutputParent;
+
+    public InventorySlot[,] craftingSlots;
+    public GameObject[,] craftingUiSlots;
+
+    public InventorySlot craftingOutputSlot;
+    public GameObject craftingOutputUiSlot;
+
+    public CraftingRecipe[] craftingRecipes;
+
+    private CraftingRecipe currentCraftingRecipe;
+    private Vector2Int currentCraftingOffset;
+
     public int inventoryWidth;
     public int inventoryHeight;
 
@@ -36,6 +51,9 @@ public class Inventory : MonoBehaviour
         uiSlots = new GameObject[inventoryWidth, inventoryHeight];
         hotbarSlots = new InventorySlot[inventoryWidth];
         hotbarUiSlots = new GameObject[inventoryWidth];
+
+        craftingSlots = new InventorySlot[3, 3];
+        craftingUiSlots = new GameObject[3, 3];
 
         SetupUI();
         UpdateInventoryUI();
@@ -56,6 +74,11 @@ public class Inventory : MonoBehaviour
                 inventorySlot.GetComponent<RectTransform>().localPosition = new Vector3((x * multiplier.x) + inventoryOffset.x, (y * multiplier.y) + inventoryOffset.y);
                 uiSlots[x, y] = inventorySlot;
                 inventorySlots[x, y] = null;
+
+                InventorySlotUI slotUI =
+                inventorySlot.AddComponent<InventorySlotUI>();
+
+                slotUI.Initialize(this, InventorySlotUI.SlotType.Inventory, x, y);
             }
         }
 
@@ -67,6 +90,255 @@ public class Inventory : MonoBehaviour
             hotbarUiSlots[x] = hotbarSlot;
             hotbarSlots[x] = null;
         }
+
+        // Setup crafting grid
+        for (int y = 0; y < 3; y++)
+        {
+            for (int x = 0; x < 3; x++)
+            {
+                GameObject craftingSlot = Instantiate(inventorySlotPrefab, craftingGridParent);
+
+                craftingUiSlots[x, y] = craftingSlot;
+
+                InventorySlotUI slotUI = craftingSlot.AddComponent<InventorySlotUI>();
+
+                slotUI.Initialize(this, InventorySlotUI.SlotType.Crafting, x, y);
+
+                ClearSlotVisual(craftingSlot);
+            }
+        }
+
+        // Setup crafting output
+        craftingOutputUiSlot = Instantiate(inventorySlotPrefab, craftingOutputParent);
+
+        ClearSlotVisual(craftingOutputUiSlot);
+
+        InventorySlotUI outputSlotUI = craftingOutputUiSlot.GetComponent<InventorySlotUI>();
+
+        if (outputSlotUI == null)
+        {
+            outputSlotUI = craftingOutputUiSlot.AddComponent<InventorySlotUI>();
+        }
+
+        outputSlotUI.Initialize(this, InventorySlotUI.SlotType.Output, -1, -1);
+    }
+
+    void ClearSlotVisual(GameObject slotUI)
+    {
+        Image itemImage = slotUI.transform.GetChild(0).GetComponent<Image>();
+
+        itemImage.sprite = null;
+        itemImage.enabled = false;
+
+        TextMeshProUGUI quantityText =
+            slotUI.transform.GetChild(1).GetComponent<TextMeshProUGUI>();
+
+        quantityText.text = "0";
+        quantityText.enabled = false;
+    }
+
+    void UpdateCraftingUI()
+    {
+        for (int x = 0; x < 3; x++)
+        {
+            for (int y = 0; y < 3; y++)
+            {
+                GameObject slotUI = craftingUiSlots[x, y];
+
+                if (craftingSlots[x, y] == null)
+                {
+                    ClearSlotVisual(slotUI);
+                }
+                else
+                {
+                    ItemClass item = craftingSlots[x, y].item;
+
+                    Image itemImage =
+                        slotUI.transform.GetChild(0).GetComponent<Image>();
+
+                    itemImage.enabled = true;
+                    itemImage.sprite = item.sprite;
+                    itemImage.color = Color.white;
+
+                    if (item.itemType == ItemClass.ItemType.block)
+                    {
+                        if (item.tile.inBackground)
+                        {
+                            itemImage.color =
+                                new Color(0.5f, 0.5f, 0.5f);
+                        }
+                    }
+
+                    TextMeshProUGUI quantityText =
+                        slotUI.transform.GetChild(1)
+                        .GetComponent<TextMeshProUGUI>();
+
+                    quantityText.text =
+                        craftingSlots[x, y].quantity.ToString();
+
+                    quantityText.enabled = true;
+                }
+            }
+        }
+
+        // Check for a matching crafting recipe
+
+        craftingOutputSlot = null;
+        currentCraftingRecipe = null;
+        currentCraftingOffset = Vector2Int.zero;
+
+        if (CraftingSystem.TryGetMatch(
+            craftingSlots,
+            craftingRecipes,
+            out CraftingRecipe recipe,
+            out Vector2Int offset))
+        {
+            currentCraftingRecipe = recipe;
+            currentCraftingOffset = offset;
+
+            // Create the output item
+            ItemClass outputItem;
+
+            if (recipe.outputTile != null)
+            {
+                outputItem = new ItemClass(recipe.outputTile);
+            }
+            else
+            {
+                outputItem = new ItemClass(recipe.outputTool);
+            }
+
+            craftingOutputSlot = new InventorySlot
+            {
+                item = outputItem,
+                quantity = recipe.outputQuantity,
+                position = new Vector2Int(-1, -1)
+            };
+
+            // Display the output sprite
+            Image outputImage =
+                craftingOutputUiSlot.transform.GetChild(0)
+                .GetComponent<Image>();
+
+            outputImage.enabled = true;
+            outputImage.sprite = outputItem.sprite;
+            outputImage.color = Color.white;
+
+            if (outputItem.itemType == ItemClass.ItemType.block &&
+                outputItem.tile.inBackground)
+            {
+                outputImage.color =
+                    new Color(0.5f, 0.5f, 0.5f);
+            }
+
+            // Display output quantity
+            TextMeshProUGUI outputQuantity =
+                craftingOutputUiSlot.transform.GetChild(1)
+                .GetComponent<TextMeshProUGUI>();
+
+            outputQuantity.text =
+                recipe.outputQuantity.ToString();
+
+            outputQuantity.enabled = true;
+        }
+        else
+        {
+            ClearSlotVisual(craftingOutputUiSlot);
+        }
+    }
+
+    public bool CraftItem()
+    {
+        if (currentCraftingRecipe == null ||
+            craftingOutputSlot == null)
+        {
+            return false;
+        }
+
+        // Verify that the recipe still matches.
+        if (!CraftingSystem.TryGetMatch(
+            craftingSlots,
+            craftingRecipes,
+            out CraftingRecipe matchedRecipe,
+            out Vector2Int matchedOffset))
+        {
+            UpdateCraftingUI();
+            return false;
+        }
+
+        if (matchedRecipe != currentCraftingRecipe ||
+            matchedOffset != currentCraftingOffset)
+        {
+            UpdateCraftingUI();
+            return false;
+        }
+
+        ItemClass outputItem = craftingOutputSlot.item;
+        int outputQuantity = craftingOutputSlot.quantity;
+
+        // Check inventory capacity BEFORE consuming ingredients.
+        if (!CanAdd(outputItem, outputQuantity))
+            return false;
+
+        int minX = 3;
+        int minY = 3;
+
+        // Find the recipe's top-left occupied position.
+        for (int i = 0; i < 9; i++)
+        {
+            CraftingIngredient ingredient =
+                currentCraftingRecipe.ingredients[i];
+
+            if (ingredient == null || ingredient.IsEmpty)
+                continue;
+
+            int x = i % 3;
+            int y = i / 3;
+
+            minX = Mathf.Min(minX, x);
+            minY = Mathf.Min(minY, y);
+        }
+
+        if (minX == 3 || minY == 3)
+            return false;
+
+        // Add the output to inventory.
+        if (!Add(outputItem, outputQuantity))
+            return false;
+
+        // Consume the required ingredients.
+        for (int i = 0; i < 9; i++)
+        {
+            CraftingIngredient ingredient =
+                currentCraftingRecipe.ingredients[i];
+
+            if (ingredient == null || ingredient.IsEmpty)
+                continue;
+
+            int recipeX = i % 3;
+            int recipeY = i / 3;
+
+            int craftingX =
+                recipeX - minX + matchedOffset.x;
+
+            int craftingY =
+                recipeY - minY + matchedOffset.y;
+
+            InventorySlot slot =
+                craftingSlots[craftingX, craftingY];
+
+            slot.quantity -= ingredient.quantity;
+
+            if (slot.quantity <= 0)
+            {
+                craftingSlots[craftingX, craftingY] = null;
+            }
+        }
+
+        // Refresh the crafting grid and output.
+        UpdateCraftingUI();
+
+        return true;
     }
 
     void UpdateInventoryUI()
@@ -133,37 +405,189 @@ public class Inventory : MonoBehaviour
         }
     }
 
-    public bool Add(ItemClass item)
+    public InventorySlot GetSlotData(InventorySlotUI slot)
     {
-        Vector2Int itemPos = Contains(item);
-        bool added = false;
-
-        if (itemPos != Vector2Int.one * -1)
+        if (slot.slotType == InventorySlotUI.SlotType.Inventory)
         {
-            inventorySlots[itemPos.x, itemPos.y].quantity += 1;
-            added = true;
+            return inventorySlots[slot.slotX, slot.slotY];
         }
 
-        if (!added)
+        if (slot.slotType == InventorySlotUI.SlotType.Crafting)
+        {
+            return craftingSlots[slot.slotX, slot.slotY];
+        }
+
+        return null;
+    }
+
+
+    void SetSlotData(InventorySlotUI slot, InventorySlot data)
+    {
+        if (slot.slotType == InventorySlotUI.SlotType.Inventory)
+        {
+            inventorySlots[slot.slotX, slot.slotY] = data;
+        }
+        else if (slot.slotType == InventorySlotUI.SlotType.Crafting)
+        {
+            craftingSlots[slot.slotX, slot.slotY] = data;
+        }
+
+        if (data != null)
+        {
+            data.position = new Vector2Int(slot.slotX, slot.slotY);
+        }
+    }
+
+
+    public void MoveItem(InventorySlotUI source, InventorySlotUI target)
+    {
+        if (source == null || target == null || source == target)
+            return;
+
+        InventorySlot sourceData = GetSlotData(source);
+
+        if (sourceData == null)
+            return;
+
+        InventorySlot targetData = GetSlotData(target);
+
+        // Move or swap the items
+        SetSlotData(source, targetData);
+        SetSlotData(target, sourceData);
+
+        // Refresh both interfaces
+        UpdateInventoryUI();
+        UpdateCraftingUI();
+    }
+
+    public bool Add(ItemClass item)
+    {
+        return Add(item, 1);
+    }
+
+
+    public bool CanAdd(ItemClass item, int quantity)
+    {
+        if (item == null || quantity <= 0)
+            return false;
+
+        int remaining = quantity;
+        int effectiveStackLimit = Mathf.Max(1, stackLimit);
+        int emptySlots = 0;
+
+        for (int y = inventoryHeight - 1; y >= 0; y--)
+        {
+            for (int x = 0; x < inventoryWidth; x++)
+            {
+                InventorySlot slot = inventorySlots[x, y];
+
+                if (slot == null)
+                {
+                    emptySlots++;
+                    continue;
+                }
+
+                if (item.isStackable &&
+                    slot.item != null &&
+                    slot.item.itemName == item.itemName &&
+                    slot.quantity < effectiveStackLimit)
+                {
+                    int available =
+                        effectiveStackLimit - slot.quantity;
+
+                    remaining -= Mathf.Min(available, remaining);
+
+                    if (remaining <= 0)
+                        return true;
+                }
+            }
+        }
+
+        if (item.isStackable)
+            return emptySlots * effectiveStackLimit >= remaining;
+
+        return emptySlots >= remaining;
+    }
+
+
+    public bool Add(ItemClass item, int quantity)
+    {
+        if (!CanAdd(item, quantity))
+            return false;
+
+        int remaining = quantity;
+        int effectiveStackLimit = Mathf.Max(1, stackLimit);
+
+        // First, fill existing stacks.
+        if (item.isStackable)
         {
             for (int y = inventoryHeight - 1; y >= 0; y--)
             {
-                if (added)
-                    break;
                 for (int x = 0; x < inventoryWidth; x++)
                 {
-                    if (inventorySlots[x, y] == null)
+                    InventorySlot slot = inventorySlots[x, y];
+
+                    if (slot != null &&
+                        slot.item != null &&
+                        slot.item.itemName == item.itemName &&
+                        slot.quantity < effectiveStackLimit)
                     {
-                        inventorySlots[x, y] = new InventorySlot { item = item, position = new Vector2Int(x, y), quantity = 1};
-                        added = true;
-                        break;
+                        int amount = Mathf.Min(
+                            effectiveStackLimit - slot.quantity,
+                            remaining
+                        );
+
+                        slot.quantity += amount;
+                        remaining -= amount;
+
+                        if (remaining <= 0)
+                        {
+                            UpdateInventoryUI();
+                            return true;
+                        }
                     }
                 }
             }
         }
 
+        // Create new stacks in empty slots.
+        while (remaining > 0)
+        {
+            bool placed = false;
+
+            for (int y = inventoryHeight - 1; y >= 0; y--)
+            {
+                for (int x = 0; x < inventoryWidth; x++)
+                {
+                    if (inventorySlots[x, y] == null)
+                    {
+                        int amount = item.isStackable
+                            ? Mathf.Min(effectiveStackLimit, remaining)
+                            : 1;
+
+                        inventorySlots[x, y] = new InventorySlot
+                        {
+                            item = item,
+                            position = new Vector2Int(x, y),
+                            quantity = amount
+                        };
+
+                        remaining -= amount;
+                        placed = true;
+                        break;
+                    }
+                }
+
+                if (placed)
+                    break;
+            }
+
+            if (!placed)
+                return false;
+        }
+
         UpdateInventoryUI();
-        return added;
+        return true;
     }
 
     public Vector2Int Contains(ItemClass item)

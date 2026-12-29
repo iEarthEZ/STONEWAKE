@@ -15,3 +15,4 @@ MonoBehaviour:
   name: Stone Pickaxe
   sprite: {fileID: 21300000, guid: cf12398047223f6408b0e8d60c6d2f4f, type: 3}
   toolType: 1
+  miningSpeed: 3.5
