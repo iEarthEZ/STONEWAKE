@@ -13,9 +13,10 @@ public class ItemClass
 
     public enum ToolType
     {
-        none,
         axe,
-        pickaxe
+        pickaxe,
+        none,
+        unbreakable
     };
 
     public ItemType itemType;

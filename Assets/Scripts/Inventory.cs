@@ -6,7 +6,9 @@ using TMPro;
 public class Inventory : MonoBehaviour
 {
     public int stackLimit = 64;
-    public ToolClass tool, tool1;
+
+    public ToolClass start_Pickaxe;
+    public ToolClass start_Axe;
 
     public Vector2 inventoryOffset;
     public Vector2 hotbarOffset;
@@ -35,8 +37,8 @@ public class Inventory : MonoBehaviour
 
         SetupUI();
         UpdateInventoryUI();
-        Add(new ItemClass(tool));
-        Add(new ItemClass(tool1));
+        Add(new ItemClass(start_Pickaxe));
+        Add(new ItemClass(start_Axe));
     }
 
     void SetupUI()
@@ -185,15 +187,18 @@ public class Inventory : MonoBehaviour
         {
             for (int x = 0; x < inventoryWidth; x++)
             {
-                if (inventorySlots[x, y].item.itemName == item.itemName)
+                if (inventorySlots[x, y] != null)
                 {
-                    inventorySlots[x, y].quantity -= 1;
-                    if (inventorySlots[x, y].quantity == 0)
-                        inventorySlots[x, y] = null;
+                    if (inventorySlots[x, y].item.itemName == item.itemName)
+                    {
+                        inventorySlots[x, y].quantity -= 1;
+                        if (inventorySlots[x, y].quantity == 0)
+                            inventorySlots[x, y] = null;
 
 
-                    UpdateInventoryUI();
-                    return true;
+                        UpdateInventoryUI();
+                        return true;
+                    }
                 }
             }
         }

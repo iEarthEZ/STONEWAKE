@@ -19,5 +19,6 @@ MonoBehaviour:
   - {fileID: 21300000, guid: c2ae6d21680aa2b4f9bb3e4992983f32, type: 3}
   inBackground: 0
   tileDrop: {fileID: 11400000}
+  toolToBreak: 1
   naturallyPlaced: 1
   isStackable: 1

@@ -5,6 +5,7 @@ public class PlayerController : MonoBehaviour
 {
     public int selectedSlotIndex = 0;
     public GameObject hotBarSelector;
+    public GameObject holder;
 
     public Inventory inventory;
     public bool inventoryShowing = false;
@@ -99,6 +100,17 @@ public class PlayerController : MonoBehaviour
         
         // set selected slot ui
         hotBarSelector.transform.position = inventory.hotbarUiSlots[selectedSlotIndex].transform.position;
+        if (selectedItem != null)
+        {
+            holder.GetComponent<SpriteRenderer>().sprite = selectedItem.sprite;
+            if (selectedItem.itemType == ItemClass.ItemType.block)
+                holder.transform.localScale = new Vector3(1f, 1f, 1f);
+            else
+                holder.transform.localScale = new Vector3(1.2f, 1.2f, 1f);
+        }
+        else
+            holder.GetComponent<SpriteRenderer>().sprite = null;
+
         // set selected item
         if (inventory.inventorySlots[selectedSlotIndex, inventory.inventoryHeight - 1] != null)
             selectedItem = inventory.inventorySlots[selectedSlotIndex, inventory.inventoryHeight - 1].item;
@@ -129,7 +141,8 @@ public class PlayerController : MonoBehaviour
         if (Vector2.Distance(transform.position, mousePos) <= playerReach)
         {
             if (hit)
-                terrainGeneration.RemoveTile(mousePos.x, mousePos.y);
+                //terrainGeneration.RemoveTile(mousePos.x, mousePos.y);
+                terrainGeneration.BreakTile(mousePos.x, mousePos.y, selectedItem);
         }
 
         inventory.inventoryUI.SetActive(inventoryShowing);

@@ -184,7 +184,10 @@ public class TerrainGeneration : MonoBehaviour
                     tileClass = tileAtlas.grass;
                 }
 
-                if(generateCaves)
+                if (y == 0)
+                    tileClass = tileAtlas.bedrock;
+
+                if(generateCaves && y > 0)
                 {
                     if (caveNoiseTexture.GetPixel(x, y).r > 0.5f)
                     {
@@ -272,6 +275,38 @@ public class TerrainGeneration : MonoBehaviour
         PlaceTile(tileAtlas.leaf, x + 1, y + treeHeight, true);
         PlaceTile(tileAtlas.leaf, x - 2, y + treeHeight, true);
         PlaceTile(tileAtlas.leaf, x + 2, y + treeHeight, true);
+    }
+
+    public bool BreakTile(int x, int y, ItemClass item)
+    {
+        // break blocks according to tools
+
+        if (x < 0 || x >= worldSize || y < 0 || y >= worldSize || item == null)
+            return false;
+
+        TileClass tile = GetTileFromWorld(x, y);
+
+        if (tile == null)
+            return false;
+
+        if (tile.toolToBreak == ItemClass.ToolType.none)
+        {
+            RemoveTile(x, y);
+            return true;
+        }
+        else
+        {
+            if (item != null && item.itemType == ItemClass.ItemType.tool)
+            {
+                if (tile.toolToBreak == item.toolType)
+                {
+                    RemoveTile(x, y);
+                    return true;
+                }
+            }
+        }
+
+        return false;
     }
 
     public void RemoveTile(int x, int y)
@@ -373,7 +408,7 @@ public class TerrainGeneration : MonoBehaviour
             }
             else
             {
-                if (worldTileClasses[worldTiles.IndexOf(new Vector2Int(x, y))].inBackground)
+                if (GetTileFromWorld(x, y).inBackground && !tile.inBackground)
                 {
                     RemoveLightSource(x, y);
                     PlaceTile(tile, x, y, isNaturallyPlaced);
@@ -436,6 +471,29 @@ public class TerrainGeneration : MonoBehaviour
             worldTileObjects.Add(newTile);
             worldTileClasses.Add(tile);
         }
+    }
+
+    public TileClass GetTileFromWorld(int x, int y)
+    {
+        for (int i = worldTiles.Count - 1; i >= 0; i--)
+        {
+            if (worldTiles[i] == new Vector2(x, y) &&
+                !worldTileClasses[i].inBackground)
+            {
+                return worldTileClasses[i];
+            }
+        }
+
+        for (int i = worldTiles.Count - 1; i >= 0; i--)
+        {
+            if (worldTiles[i] == new Vector2(x, y) &&
+                worldTileClasses[i].inBackground)
+            {
+                return worldTileClasses[i];
+            }
+        }
+
+        return null;
     }
 
     void LightBlock(int x, int y, float intensity, int iteration)

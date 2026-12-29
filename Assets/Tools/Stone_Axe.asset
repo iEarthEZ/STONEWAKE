@@ -14,4 +14,4 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   name: Stone Axe
   sprite: {fileID: 21300000, guid: 4c5b0f794b1f59949a4c1e76c4a9df92, type: 3}
-  toolType: 1
+  toolType: 0
