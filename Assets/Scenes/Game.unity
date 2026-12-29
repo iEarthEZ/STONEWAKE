@@ -1060,6 +1060,8 @@ MonoBehaviour:
   player: {fileID: 533455530}
   tileDrop: {fileID: 3353947987934549426, guid: e3d55013a8a406f4683c3e49343237be,
     type: 3}
+  blockBreakParticles: {fileID: 1626333119038467854, guid: d074db9b32ceb32418402a9e2cd78d6b,
+    type: 3}
   miningCracks:
   - {fileID: 21300000, guid: f3701135ed0da114bae4988be3d9cdac, type: 3}
   - {fileID: 21300000, guid: 45e003e883ddcb9498605c1b071bd5fa, type: 3}

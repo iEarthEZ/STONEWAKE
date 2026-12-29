@@ -12,6 +12,7 @@ public class TerrainGeneration : MonoBehaviour
     public PlayerController player;
 
     public GameObject tileDrop;
+    public ParticleSystem blockBreakParticles;
 
     [Header("Mining")]
     public Sprite[] miningCracks;
@@ -371,6 +372,19 @@ public class TerrainGeneration : MonoBehaviour
         bool wasNaturallyPlaced = worldTileNaturallyPlaced[tileIndex];
 
         Sprite tileSprite = worldTileObjects[tileIndex].GetComponent<SpriteRenderer>().sprite;
+
+        if(blockBreakParticles != null)
+        {
+            ParticleSystem particles = Instantiate(blockBreakParticles, new Vector3(x + 0.5f, y + 0.5f, 0f), Quaternion.identity);
+
+            ParticleSystem.TextureSheetAnimationModule textureSheet = particles.textureSheetAnimation;
+            textureSheet.AddSprite(tileSprite);
+
+            ParticleSystem.MainModule main = particles.main;
+            main.stopAction = ParticleSystemStopAction.Destroy;
+
+            particles.Play();
+        }
 
         if (tile.wallVarient != null && wasNaturallyPlaced)
         {
