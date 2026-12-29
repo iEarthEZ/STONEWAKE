@@ -29,6 +29,7 @@ public class PlayerController : MonoBehaviour
     private bool hasMiningTarget = false;
 
     public TerrainGeneration terrainGeneration;
+    public SpriteRenderer miningCursor;
 
     [HideInInspector]
     public Vector2 spawnPos;
@@ -89,6 +90,8 @@ public class PlayerController : MonoBehaviour
         // Get mouse input
         hit = Input.GetMouseButton(0);
         place = Input.GetMouseButtonDown(1);
+
+        UpdateMiningCursor();
 
         // scrolls through hotbar ui
         if (Input.GetAxis("Mouse ScrollWheel") < 0)
@@ -187,5 +190,33 @@ public class PlayerController : MonoBehaviour
         miningProgress = 0f;
         hasMiningTarget = false;
         terrainGeneration.ClearMiningCrack();
+    }
+
+    public void UpdateMiningCursor()
+    {
+        if (miningCursor == null || terrainGeneration == null)
+            return;
+
+        if (inventoryShowing)
+        {
+            miningCursor.enabled = false;
+            return;
+        }
+
+        TileClass targetTile = terrainGeneration.GetTileFromWorld(mousePos.x, mousePos.y);
+
+        if (targetTile == null)
+        {
+            miningCursor.enabled = false;
+            return;
+        }
+
+        miningCursor.enabled = true;
+
+        miningCursor.transform.position = new Vector3(mousePos.x + 0.5f, mousePos.y + 0.5f, 0f);
+
+        bool inReach = Vector2.Distance(transform.position, mousePos) <= playerReach;
+
+        miningCursor.color = inReach ? Color.white : Color.yellow;
     }
 }
