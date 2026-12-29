@@ -7,7 +7,9 @@ public class Inventory : MonoBehaviour
 {
     public int stackLimit = 64;
 
-    public ToolClass start_Pickaxe;
+    public ToolClass start_stone_Pickaxe;
+    public ToolClass start_iron_Pickaxe;
+    public ToolClass start_gold_Pickaxe;
     public ToolClass start_Axe;
 
     public Vector2 inventoryOffset;
@@ -37,7 +39,9 @@ public class Inventory : MonoBehaviour
 
         SetupUI();
         UpdateInventoryUI();
-        Add(new ItemClass(start_Pickaxe));
+        Add(new ItemClass(start_stone_Pickaxe));
+        Add(new ItemClass(start_iron_Pickaxe));
+        Add(new ItemClass(start_gold_Pickaxe));
         Add(new ItemClass(start_Axe));
     }
 

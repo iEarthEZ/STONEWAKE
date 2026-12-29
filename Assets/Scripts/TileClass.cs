@@ -10,6 +10,7 @@ public class TileClass : ScriptableObject
     public bool inBackground = false;
     public TileClass tileDrop;
     public ItemClass.ToolType toolToBreak;
+    public float miningTime = 1f;
     public bool naturallyPlaced = true;
     public bool isStackable;
 

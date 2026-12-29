@@ -24,6 +24,10 @@ public class PlayerController : MonoBehaviour
     public bool hit;
     public bool place;
 
+    private float miningProgress = 0f;
+    private Vector2Int miningTarget;
+    private bool hasMiningTarget = false;
+
     public TerrainGeneration terrainGeneration;
 
     [HideInInspector]
@@ -83,7 +87,7 @@ public class PlayerController : MonoBehaviour
         mousePos.y = Mathf.RoundToInt(Camera.main.ScreenToWorldPoint(Input.mousePosition).y - 0.5f);
 
         // Get mouse input
-        hit = Input.GetMouseButtonDown(0);
+        hit = Input.GetMouseButton(0);
         place = Input.GetMouseButtonDown(1);
 
         // scrolls through hotbar ui
@@ -138,11 +142,35 @@ public class PlayerController : MonoBehaviour
             }
         }
 
-        if (Vector2.Distance(transform.position, mousePos) <= playerReach)
+        if (Vector2.Distance(transform.position, mousePos) <= playerReach && hit)
         {
-            if (hit)
-                //terrainGeneration.RemoveTile(mousePos.x, mousePos.y);
-                terrainGeneration.BreakTile(mousePos.x, mousePos.y, selectedItem);
+            if (!hasMiningTarget || miningTarget != mousePos)
+            {
+                miningTarget = mousePos;
+                miningProgress = 0f;
+                hasMiningTarget = true;
+            }
+
+            float miningDuration = terrainGeneration.GetMiningDuration(mousePos.x, mousePos.y, selectedItem);
+
+            if (miningDuration < 0f)
+            {
+                ResetMining();
+            }
+            else
+            {
+                miningProgress += Time.deltaTime;
+
+                if (miningProgress >= miningDuration)
+                {
+                    terrainGeneration.BreakTile(mousePos.x, mousePos.y, selectedItem);
+                    ResetMining();
+                }
+            }
+        }
+        else
+        {
+            ResetMining();
         }
 
         inventory.inventoryUI.SetActive(inventoryShowing);
@@ -150,5 +178,11 @@ public class PlayerController : MonoBehaviour
         // Update animations
         anim.SetFloat("horizontal", horizontal);
         anim.SetBool("hit", hit || place);
+    }
+
+    void ResetMining()
+    {
+        miningProgress = 0f;
+        hasMiningTarget = false;
     }
 }

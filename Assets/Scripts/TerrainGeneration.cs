@@ -281,12 +281,15 @@ public class TerrainGeneration : MonoBehaviour
     {
         // break blocks according to tools
 
-        if (x < 0 || x >= worldSize || y < 0 || y >= worldSize || item == null)
+        if (x < 0 || x >= worldSize || y < 0 || y >= worldSize)
             return false;
 
         TileClass tile = GetTileFromWorld(x, y);
 
         if (tile == null)
+            return false;
+
+        if (tile.toolToBreak == ItemClass.ToolType.unbreakable)
             return false;
 
         if (tile.toolToBreak == ItemClass.ToolType.none)
@@ -494,6 +497,31 @@ public class TerrainGeneration : MonoBehaviour
         }
 
         return null;
+    }
+
+    public float GetMiningDuration(int x, int y, ItemClass item)
+    {
+        if (x < 0 || x >= worldSize || y < 0 || y >= worldSize)
+            return -1f;
+
+        TileClass tile = GetTileFromWorld(x, y);
+
+        if (tile == null || tile.toolToBreak == ItemClass.ToolType.unbreakable)
+            return -1f;
+
+        if (tile.toolToBreak == ItemClass.ToolType.none)
+            return Mathf.Max(0.01f, tile.miningTime);
+
+        if (item == null || item.itemType != ItemClass.ItemType.tool)
+            return -1f;
+
+        if (item.toolType != tile.toolToBreak || item.tool == null)
+            return -1f;
+
+        if (item.tool.miningSpeed <= 0f)
+            return -1f;
+
+        return Mathf.Max(0.01f, tile.miningTime / item.tool.miningSpeed);
     }
 
     void LightBlock(int x, int y, float intensity, int iteration)

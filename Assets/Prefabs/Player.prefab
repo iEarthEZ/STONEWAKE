@@ -226,7 +226,10 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   stackLimit: 64
-  start_Pickaxe: {fileID: 11400000, guid: 429980abd6c3a4643945d06c4bc3e73c, type: 2}
+  start_stone_Pickaxe: {fileID: 11400000, guid: 429980abd6c3a4643945d06c4bc3e73c,
+    type: 2}
+  start_iron_Pickaxe: {fileID: 11400000, guid: 9c51d6ea200d4f443a016c3c154b4240, type: 2}
+  start_gold_Pickaxe: {fileID: 11400000, guid: bb171d5d48de06e45bd3554fbbc80dff, type: 2}
   start_Axe: {fileID: 11400000, guid: 7438e9ce5bbfcfa40b5799831338d278, type: 2}
   inventoryOffset: {x: -500, y: -220}
   hotbarOffset: {x: 60, y: -60}
