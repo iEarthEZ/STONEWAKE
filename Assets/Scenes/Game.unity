@@ -3680,6 +3680,7 @@ MonoBehaviour:
   craftingRecipes:
   - {fileID: 11400000, guid: 33fe62419d5859248ab0757df4489d44, type: 2}
   - {fileID: 11400000, guid: b6f9a335423557f4bb2b00c78d754568, type: 2}
+  - {fileID: 11400000, guid: c66ca6e04386d8a42ba7b70d42405a50, type: 2}
   inventoryWidth: 9
   inventoryHeight: 4
   hotbarUiSlots: []

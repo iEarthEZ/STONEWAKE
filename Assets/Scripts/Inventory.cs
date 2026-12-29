@@ -1,7 +1,9 @@
 ﻿using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 using TMPro;
+using UnityEngine.EventSystems;
 
 public class Inventory : MonoBehaviour
 {
@@ -36,6 +38,26 @@ public class Inventory : MonoBehaviour
     private CraftingRecipe currentCraftingRecipe;
     private Vector2Int currentCraftingOffset;
 
+    [Header("Held Item")]
+    private InventorySlot heldItem;
+
+    private List<InventorySlotUI> distributionTargets = new List<InventorySlotUI>();
+
+    private bool isDistributing;
+
+    private PointerEventData.InputButton distributionButton;
+
+    private GameObject heldItemUI;
+    private RectTransform heldItemRect;
+    private Image heldItemImage;
+    private TextMeshProUGUI heldItemQuantityText;
+    private Canvas uiCanvas;
+
+    public bool HasHeldItem
+    {
+        get { return heldItem != null && heldItem.quantity > 0; }
+    }
+
     public int inventoryWidth;
     public int inventoryHeight;
 
@@ -56,11 +78,63 @@ public class Inventory : MonoBehaviour
         craftingUiSlots = new GameObject[3, 3];
 
         SetupUI();
+        SetupHeldItemUI();
         UpdateInventoryUI();
         Add(new ItemClass(start_stone_Pickaxe));
         Add(new ItemClass(start_iron_Pickaxe));
         Add(new ItemClass(start_gold_Pickaxe));
         Add(new ItemClass(start_Axe));
+    }
+
+    void LateUpdate()
+    {
+        UpdateHeldItemUI();
+    }
+
+
+    void UpdateHeldItemUI()
+    {
+        if (heldItemUI == null)
+            return;
+
+        if (!HasHeldItem)
+        {
+            heldItemUI.SetActive(false);
+            return;
+        }
+
+        heldItemUI.SetActive(true);
+        heldItemUI.transform.SetAsLastSibling();
+
+        heldItemImage.sprite = heldItem.item.sprite;
+        heldItemImage.enabled = true;
+        heldItemImage.color = Color.white;
+
+        if (heldItem.item.itemType == ItemClass.ItemType.block &&
+            heldItem.item.tile.inBackground)
+        {
+            heldItemImage.color = new Color(0.5f, 0.5f, 0.5f);
+        }
+
+        heldItemQuantityText.text = heldItem.quantity.ToString();
+        heldItemQuantityText.enabled = heldItem.quantity > 1;
+
+        RectTransform canvasRect =
+            uiCanvas.transform as RectTransform;
+
+        Camera uiCamera =
+            uiCanvas.renderMode == RenderMode.ScreenSpaceOverlay
+            ? null
+            : uiCanvas.worldCamera;
+
+        if (RectTransformUtility.ScreenPointToLocalPointInRectangle(
+            canvasRect,
+            Input.mousePosition,
+            uiCamera,
+            out Vector2 localPosition))
+        {
+            heldItemRect.anchoredPosition = localPosition;
+        }
     }
 
     void SetupUI()
@@ -123,6 +197,135 @@ public class Inventory : MonoBehaviour
         outputSlotUI.Initialize(this, InventorySlotUI.SlotType.Output, -1, -1);
     }
 
+    bool AreSameItem(ItemClass a, ItemClass b)
+    {
+        if (a == null || b == null)
+            return false;
+
+        if (a.itemType != b.itemType)
+            return false;
+
+        if (a.itemType == ItemClass.ItemType.block)
+            return a.tile == b.tile;
+
+        if (a.itemType == ItemClass.ItemType.tool)
+            return a.tool == b.tool;
+
+        return false;
+    }
+
+    public void HandleSlotClick(InventorySlotUI clickedSlot, PointerEventData.InputButton button)
+    {
+        if (clickedSlot == null)
+            return;
+
+        bool leftClick = button == PointerEventData.InputButton.Left;
+        bool rightClick = button == PointerEventData.InputButton.Right;
+
+        // Handle crafting output
+        if (clickedSlot.slotType == InventorySlotUI.SlotType.Output)
+        {
+            if (leftClick && !HasHeldItem)
+                CraftItem();
+
+            return;
+        }
+
+        InventorySlot slotData = GetSlotData(clickedSlot);
+
+        // PICK UP ITEMS
+        if (!HasHeldItem)
+        {
+            if (slotData == null)
+                return;
+
+            if (leftClick)
+            {
+                heldItem = slotData;
+                SetSlotData(clickedSlot, null);
+            }
+            else if (rightClick)
+            {
+                // Pick up half, rounded up.
+                int amount = (slotData.quantity + 1) / 2;
+
+                heldItem = new InventorySlot
+                {
+                    item = slotData.item,
+                    quantity = amount,
+                    position = new Vector2Int(-1, -1)
+                };
+
+                slotData.quantity -= amount;
+
+                if (slotData.quantity <= 0)
+                    SetSlotData(clickedSlot, null);
+            }
+        }
+
+        // PLACE OR MERGE ITEMS
+        else
+        {
+            // Empty destination
+            if (slotData == null)
+            {
+                if (leftClick)
+                {
+                    SetSlotData(clickedSlot, heldItem);
+                    heldItem = null;
+                }
+                else if (rightClick)
+                {
+                    InventorySlot placedItem = new InventorySlot
+                    {
+                        item = heldItem.item,
+                        quantity = 1
+                    };
+
+                    SetSlotData(clickedSlot, placedItem);
+
+                    heldItem.quantity--;
+
+                    if (heldItem.quantity <= 0)
+                        heldItem = null;
+                }
+            }
+
+            // Matching stack
+            else if (AreSameItem(heldItem.item, slotData.item) &&
+                    heldItem.item.isStackable &&
+                    slotData.item.isStackable)
+            {
+                int available = Mathf.Max(
+                    0,
+                    stackLimit - slotData.quantity
+                );
+
+                int amount = leftClick
+                    ? Mathf.Min(available, heldItem.quantity)
+                    : Mathf.Min(available, 1);
+
+                slotData.quantity += amount;
+                heldItem.quantity -= amount;
+
+                if (heldItem.quantity <= 0)
+                    heldItem = null;
+            }
+
+            // Different items: left-click swaps them.
+            else if (leftClick)
+            {
+                SetSlotData(clickedSlot, heldItem);
+                heldItem = slotData;
+            }
+        }
+
+        // Refresh everything.
+        UpdateInventoryUI();
+        UpdateCraftingUI();
+        UpdateHeldItemUI();
+    }
+
     void ClearSlotVisual(GameObject slotUI)
     {
         Image itemImage = slotUI.transform.GetChild(0).GetComponent<Image>();
@@ -135,6 +338,56 @@ public class Inventory : MonoBehaviour
 
         quantityText.text = "0";
         quantityText.enabled = false;
+    }
+
+    void SetupHeldItemUI()
+    {
+        uiCanvas = inventoryUI.GetComponentInParent<Canvas>();
+
+        if (uiCanvas == null)
+        {
+            Debug.LogError("Inventory Canvas not found!");
+            return;
+        }
+
+        heldItemUI = Instantiate(
+            inventorySlotPrefab,
+            uiCanvas.transform
+        );
+
+        heldItemUI.name = "Held Item Cursor";
+
+        heldItemRect =
+            heldItemUI.GetComponent<RectTransform>();
+
+        heldItemRect.anchorMin = new Vector2(0.5f, 0.5f);
+        heldItemRect.anchorMax = new Vector2(0.5f, 0.5f);
+        heldItemRect.pivot = new Vector2(0.5f, 0.5f);
+
+        Image backgroundImage = heldItemUI.GetComponent<Image>();
+
+        if (backgroundImage != null)
+            backgroundImage.enabled = false;
+
+        CanvasGroup group = heldItemUI.GetComponent<CanvasGroup>();
+
+        if (group == null)
+            group = heldItemUI.AddComponent<CanvasGroup>();
+
+        group.blocksRaycasts = false;
+        group.interactable = false;
+
+        heldItemImage =
+            heldItemUI.transform.GetChild(0).GetComponent<Image>();
+
+        heldItemQuantityText =
+            heldItemUI.transform.GetChild(1)
+            .GetComponent<TextMeshProUGUI>();
+
+        heldItemImage.raycastTarget = false;
+        heldItemQuantityText.raycastTarget = false;
+
+        heldItemUI.SetActive(false);
     }
 
     void UpdateCraftingUI()
@@ -632,5 +885,196 @@ public class Inventory : MonoBehaviour
         }
 
         return false;
+    }
+
+    public bool BeginDistributionDrag(InventorySlotUI firstSlot, PointerEventData.InputButton button)
+    {
+        if (!HasHeldItem || firstSlot == null)
+            return false;
+
+        if (button != PointerEventData.InputButton.Left &&
+            button != PointerEventData.InputButton.Right)
+        {
+            return false;
+        }
+
+        isDistributing = true;
+        distributionButton = button;
+
+        distributionTargets.Clear();
+
+        // The slot where dragging started is included.
+        AddDistributionTarget(firstSlot);
+
+        return true;
+    }
+
+
+    public void AddDistributionTarget(InventorySlotUI target)
+    {
+        if (!isDistributing || !HasHeldItem || target == null)
+            return;
+
+        if (target.Owner != this)
+            return;
+
+        if (target.slotType == InventorySlotUI.SlotType.Output)
+            return;
+
+        // Don't count the same slot more than once.
+        if (distributionTargets.Contains(target))
+            return;
+
+        distributionTargets.Add(target);
+    }
+
+
+    public void EndDistributionDrag()
+    {
+        if (!isDistributing)
+            return;
+
+        isDistributing = false;
+
+        if (!HasHeldItem)
+        {
+            distributionTargets.Clear();
+            return;
+        }
+
+        List<InventorySlotUI> validTargets =
+            new List<InventorySlotUI>();
+
+        List<int> capacities = new List<int>();
+
+        int maxStack = heldItem.item.isStackable
+            ? Mathf.Max(1, stackLimit)
+            : 1;
+
+        // Determine which selected slots can accept the item.
+        foreach (InventorySlotUI target in distributionTargets)
+        {
+            InventorySlot existingSlot = GetSlotData(target);
+
+            int available;
+
+            if (existingSlot == null)
+            {
+                available = maxStack;
+            }
+            else if (
+                heldItem.item.isStackable &&
+                existingSlot.item != null &&
+                existingSlot.item.isStackable &&
+                AreSameItem(heldItem.item, existingSlot.item))
+            {
+                available = Mathf.Max(
+                    0,
+                    maxStack - existingSlot.quantity
+                );
+            }
+            else
+            {
+                // Different item or non-stackable occupied slot.
+                continue;
+            }
+
+            if (available <= 0)
+                continue;
+
+            validTargets.Add(target);
+            capacities.Add(available);
+        }
+
+        int remaining = heldItem.quantity;
+
+        if (distributionButton == PointerEventData.InputButton.Right)
+        {
+            // RIGHT DRAG: One item per selected slot.
+
+            for (int i = 0; i < validTargets.Count; i++)
+            {
+                if (remaining <= 0)
+                    break;
+
+                ApplyDistribution(
+                    validTargets[i],
+                    1
+                );
+
+                remaining--;
+            }
+        }
+        else if (distributionButton == PointerEventData.InputButton.Left)
+        {
+            // LEFT DRAG: Distribute evenly.
+
+            for (int i = 0; i < validTargets.Count; i++)
+            {
+                if (remaining <= 0)
+                    break;
+
+                int slotsLeft = validTargets.Count - i;
+
+                int amount = Mathf.CeilToInt(
+                    (float)remaining / slotsLeft
+                );
+
+                amount = Mathf.Min(amount, capacities[i]);
+
+                if (amount <= 0)
+                    continue;
+
+                ApplyDistribution(
+                    validTargets[i],
+                    amount
+                );
+
+                remaining -= amount;
+            }
+        }
+
+        // Keep anything that could not be distributed.
+        if (remaining <= 0)
+        {
+            heldItem = null;
+        }
+        else
+        {
+            heldItem.quantity = remaining;
+        }
+
+        distributionTargets.Clear();
+
+        UpdateInventoryUI();
+        UpdateCraftingUI();
+        UpdateHeldItemUI();
+    }
+
+
+    void ApplyDistribution(
+        InventorySlotUI target,
+        int amount)
+    {
+        InventorySlot existingSlot = GetSlotData(target);
+
+        if (existingSlot == null)
+        {
+            InventorySlot newSlot = new InventorySlot
+            {
+                item = heldItem.item,
+                quantity = amount,
+                position = new Vector2Int(
+                    target.slotX,
+                    target.slotY
+                )
+            };
+
+            SetSlotData(target, newSlot);
+        }
+        else
+        {
+            existingSlot.quantity += amount;
+        }
     }
 }

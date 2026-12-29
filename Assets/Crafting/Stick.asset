@@ -1,0 +1,45 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 53f02d0728a93444098a23595c131c45, type: 3}
+  m_Name: Stick
+  m_EditorClassIdentifier: 
+  ingredients:
+  - tile: {fileID: 11400000, guid: 8ffde46b3f83f5149a5d3c8cddd7a54d, type: 2}
+    tool: {fileID: 0}
+    quantity: 1
+  - tile: {fileID: 0}
+    tool: {fileID: 0}
+    quantity: 1
+  - tile: {fileID: 11400000, guid: 8ffde46b3f83f5149a5d3c8cddd7a54d, type: 2}
+    tool: {fileID: 0}
+    quantity: 1
+  - tile: {fileID: 0}
+    tool: {fileID: 0}
+    quantity: 1
+  - tile: {fileID: 0}
+    tool: {fileID: 0}
+    quantity: 1
+  - tile: {fileID: 0}
+    tool: {fileID: 0}
+    quantity: 1
+  - tile: {fileID: 0}
+    tool: {fileID: 0}
+    quantity: 1
+  - tile: {fileID: 0}
+    tool: {fileID: 0}
+    quantity: 1
+  - tile: {fileID: 0}
+    tool: {fileID: 0}
+    quantity: 1
+  outputTile: {fileID: 11400000, guid: 83efe669ee6193c4983d6dd547446086, type: 2}
+  outputTool: {fileID: 0}
+  outputQuantity: 4

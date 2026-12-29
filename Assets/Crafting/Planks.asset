@@ -40,6 +40,6 @@ MonoBehaviour:
   - tile: {fileID: 0}
     tool: {fileID: 0}
     quantity: 1
-  outputTile: {fileID: 11400000, guid: 659d3b8de1407c64bb4321131b82d3ae, type: 2}
+  outputTile: {fileID: 11400000, guid: 8ffde46b3f83f5149a5d3c8cddd7a54d, type: 2}
   outputTool: {fileID: 0}
   outputQuantity: 4

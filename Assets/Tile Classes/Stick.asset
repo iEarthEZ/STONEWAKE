@@ -1,0 +1,24 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1f18991820aba0848983729cfd80b58b, type: 3}
+  m_Name: Stick
+  m_EditorClassIdentifier: 
+  tileName: Stick
+  wallVarient: {fileID: 0}
+  tileSprites:
+  - {fileID: 21300000, guid: 367f991672473cd4e98e5796a7f0fda5, type: 3}
+  inBackground: 0
+  tileDrop: {fileID: 11400000}
+  toolToBreak: 0
+  miningTime: 1
+  naturallyPlaced: 0
+  isStackable: 1

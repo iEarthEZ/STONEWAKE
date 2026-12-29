@@ -1,4 +1,5 @@
-﻿using UnityEngine;
+﻿using System.Collections.Generic;
+using UnityEngine;
 using UnityEngine.UI;
 using UnityEngine.EventSystems;
 
@@ -18,6 +19,11 @@ public class InventorySlotUI : MonoBehaviour,
 
     private Inventory inventory;
 
+    public Inventory Owner
+    {
+        get { return inventory; }
+    }
+
     public SlotType slotType;
     public int slotX;
     public int slotY;
@@ -25,12 +31,16 @@ public class InventorySlotUI : MonoBehaviour,
     private Image itemImage;
     private RectTransform itemImageRect;
 
+    private Canvas canvas;
+    private CanvasGroup canvasGroup;
+
     private Vector2 originalAnchoredPosition;
     private Color originalColor;
     private bool originalRaycastTarget;
+    private bool originalBlocksRaycasts;
 
-    private Canvas canvas;
-    private bool isDragging;
+    private bool isDistributionDragging;
+    private bool isOutputDragging;
 
     public void Initialize(
         Inventory inventory,
@@ -44,76 +54,156 @@ public class InventorySlotUI : MonoBehaviour,
         slotX = x;
         slotY = y;
 
-        itemImage = transform.GetChild(0).GetComponent<Image>();
+        itemImage =
+            transform.GetChild(0).GetComponent<Image>();
+
         itemImageRect = itemImage.rectTransform;
+
+        canvas = GetComponentInParent<Canvas>();
+
+        canvasGroup = GetComponent<CanvasGroup>();
+
+        if (canvasGroup == null)
+            canvasGroup = gameObject.AddComponent<CanvasGroup>();
     }
+
+
+    public void OnPointerClick(PointerEventData eventData)
+    {
+        if (inventory == null)
+            return;
+
+        inventory.HandleSlotClick(this, eventData.button);
+    }
+
 
     public void OnBeginDrag(PointerEventData eventData)
     {
         if (inventory == null)
             return;
 
+        // Handle crafting output dragging separately.
         if (slotType == SlotType.Output)
         {
             if (inventory.craftingOutputSlot == null)
                 return;
-        }
-        else if (inventory.GetSlotData(this) == null)
-        {
+
+            if (canvas == null)
+                return;
+
+            originalAnchoredPosition =
+                itemImageRect.anchoredPosition;
+
+            originalColor = itemImage.color;
+            originalRaycastTarget = itemImage.raycastTarget;
+            originalBlocksRaycasts = canvasGroup.blocksRaycasts;
+
+            itemImage.raycastTarget = false;
+            canvasGroup.blocksRaycasts = false;
+
+            Color dragColor = originalColor;
+            dragColor.a = 0.6f;
+
+            itemImage.color = dragColor;
+
+            isOutputDragging = true;
+
             return;
         }
 
-        canvas = GetComponentInParent<Canvas>();
-
-        if (canvas == null)
-            return;
-
-        originalAnchoredPosition = itemImageRect.anchoredPosition;
-        originalColor = itemImage.color;
-        originalRaycastTarget = itemImage.raycastTarget;
-
-        itemImage.raycastTarget = false;
-
-        Color dragColor = originalColor;
-        dragColor.a = 0.6f;
-        itemImage.color = dragColor;
-
-        isDragging = true;
+        // Normal inventory/crafting distribution.
+        isDistributionDragging =
+            inventory.BeginDistributionDrag(this, eventData.button);
     }
+
 
     public void OnDrag(PointerEventData eventData)
     {
-        if (!isDragging)
+        // Output dragging.
+        if (isOutputDragging)
+        {
+            RectTransform canvasRect =
+                canvas.transform as RectTransform;
+
+            if (RectTransformUtility.ScreenPointToWorldPointInRectangle(
+                canvasRect,
+                eventData.position,
+                eventData.pressEventCamera,
+                out Vector3 worldPosition))
+            {
+                itemImageRect.position = worldPosition;
+            }
+
+            return;
+        }
+
+        // Stack distribution.
+        if (!isDistributionDragging)
             return;
 
-        RectTransform canvasRect = canvas.transform as RectTransform;
+        if (EventSystem.current == null)
+            return;
 
-        if (RectTransformUtility.ScreenPointToWorldPointInRectangle(
-            canvasRect,
-            eventData.position,
-            eventData.pressEventCamera,
-            out Vector3 worldPosition))
+        List<RaycastResult> results =
+            new List<RaycastResult>();
+
+        EventSystem.current.RaycastAll(eventData, results);
+
+        foreach (RaycastResult result in results)
         {
-            itemImageRect.position = worldPosition;
+            InventorySlotUI target =
+                result.gameObject.GetComponentInParent<InventorySlotUI>();
+
+            if (target == null)
+                continue;
+
+            if (target.Owner != inventory)
+                continue;
+
+            if (target.slotType == SlotType.Output)
+                continue;
+
+            inventory.AddDistributionTarget(target);
+
+            // Only the first valid slot under the pointer.
+            break;
         }
     }
 
+
     public void OnEndDrag(PointerEventData eventData)
     {
-        if (!isDragging)
-            return;
+        // Finish stack distribution.
+        if (isDistributionDragging)
+        {
+            inventory.EndDistributionDrag();
 
-        itemImageRect.anchoredPosition = originalAnchoredPosition;
+            isDistributionDragging = false;
+        }
 
-        itemImage.color = originalColor;
-        itemImage.raycastTarget = originalRaycastTarget;
+        // Restore output slot after dragging.
+        if (isOutputDragging)
+        {
+            itemImageRect.anchoredPosition =
+                originalAnchoredPosition;
 
-        isDragging = false;
+            itemImage.color = originalColor;
+            itemImage.raycastTarget = originalRaycastTarget;
+
+            canvasGroup.blocksRaycasts =
+                originalBlocksRaycasts;
+
+            isOutputDragging = false;
+        }
     }
+
 
     public void OnDrop(PointerEventData eventData)
     {
-        if (inventory == null || slotType == SlotType.Output)
+        if (inventory == null)
+            return;
+
+        if (slotType != SlotType.Inventory)
             return;
 
         if (eventData.pointerDrag == null)
@@ -125,27 +215,7 @@ public class InventorySlotUI : MonoBehaviour,
         if (draggedSlot == null)
             return;
 
-        if (draggedSlot.inventory != inventory)
-            return;
-
-        // Collect the crafting output
         if (draggedSlot.slotType == SlotType.Output)
-        {
-            if (slotType == SlotType.Inventory)
-                inventory.CraftItem();
-
-            return;
-        }
-
-        if (draggedSlot == this)
-            return;
-
-        inventory.MoveItem(draggedSlot, this);
-    }
-
-    public void OnPointerClick(PointerEventData eventData)
-    {
-        if (slotType == SlotType.Output && inventory != null)
         {
             inventory.CraftItem();
         }
