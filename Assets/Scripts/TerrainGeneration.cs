@@ -13,6 +13,11 @@ public class TerrainGeneration : MonoBehaviour
 
     public GameObject tileDrop;
 
+    [Header("Mining")]
+    public Sprite[] miningCracks;
+    private GameObject miningCrackObject;
+    private SpriteRenderer miningCrackRenderer;
+
     [Header("Tile Atlas")]
     public TileAtlas tileAtlas;
 
@@ -497,6 +502,34 @@ public class TerrainGeneration : MonoBehaviour
         }
 
         return null;
+    }
+
+    public void ShowMiningCrack(int x, int y, float progress)
+    {
+        if (miningCracks == null || miningCracks.Length == 0)
+            return;
+
+        if (miningCrackObject == null)
+        {
+            miningCrackObject = new GameObject("Mining Crack Overlay");
+            miningCrackRenderer = miningCrackObject.AddComponent<SpriteRenderer>();
+            miningCrackRenderer.sortingOrder = 0;
+        }
+
+        int stage = Mathf.Clamp(
+            Mathf.FloorToInt(progress * miningCracks.Length),
+            0,
+            miningCracks.Length - 1
+        );
+
+        miningCrackRenderer.sprite = miningCracks[stage];
+        miningCrackObject.transform.position = new Vector3(x + 0.5f, y + 0.5f, 0f);
+    }
+
+    public void ClearMiningCrack()
+    {
+        if (miningCrackRenderer != null)
+            miningCrackRenderer.sprite = null;
     }
 
     public float GetMiningDuration(int x, int y, ItemClass item)

@@ -161,6 +161,8 @@ public class PlayerController : MonoBehaviour
             {
                 miningProgress += Time.deltaTime;
 
+                terrainGeneration.ShowMiningCrack(mousePos.x, mousePos.y, miningProgress / miningDuration);
+
                 if (miningProgress >= miningDuration)
                 {
                     terrainGeneration.BreakTile(mousePos.x, mousePos.y, selectedItem);
@@ -184,5 +186,6 @@ public class PlayerController : MonoBehaviour
     {
         miningProgress = 0f;
         hasMiningTarget = false;
+        terrainGeneration.ClearMiningCrack();
     }
 }

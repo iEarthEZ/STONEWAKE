@@ -15,4 +15,4 @@ MonoBehaviour:
   name: Iron Pickaxe
   sprite: {fileID: 21300000, guid: 0ab93d6914b8c61439c67e3a8ce12832, type: 3}
   toolType: 1
-  miningSpeed: 2
+  miningSpeed: 3

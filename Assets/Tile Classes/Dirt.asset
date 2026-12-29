@@ -20,5 +20,6 @@ MonoBehaviour:
   inBackground: 0
   tileDrop: {fileID: 11400000}
   toolToBreak: 2
+  miningTime: 0.5
   naturallyPlaced: 1
   isStackable: 1

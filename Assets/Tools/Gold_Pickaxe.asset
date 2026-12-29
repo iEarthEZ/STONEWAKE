@@ -15,4 +15,4 @@ MonoBehaviour:
   name: Gold Pickaxe
   sprite: {fileID: 21300000, guid: a6594aa78cfed7e49b20218e84c199b9, type: 3}
   toolType: 1
-  miningSpeed: 3
+  miningSpeed: 5
